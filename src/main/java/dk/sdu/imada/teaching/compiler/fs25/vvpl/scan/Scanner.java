@@ -18,14 +18,47 @@ public class Scanner {
     private static final Map<String, TokenType> keywords;
 	static {
 		keywords = new HashMap<>();
-		keywords.put("if", TokenType.IF);
-		keywords.put("loop_while", TokenType.WHILE);
-		keywords.put("true", TokenType.TRUE);
-		keywords.put("false", TokenType.FALSE);
-		keywords.put("variable", TokenType.VAR);
-		keywords.put("write_to_console", TokenType.PRINT);
-        //keywords.put();
-		// add the keywords
+        
+        // Keyword
+        keywords.put("variable", TokenType.VAR);
+        keywords.put("has_type", TokenType.TYPE);
+        keywords.put("is", TokenType.ASSIGN);
+        keywords.put("function", TokenType.FUNCTION);
+        keywords.put("cast_to", TokenType.CAST_TYPE);
+        keywords.put("write_to_console", TokenType.PRINT);
+        
+        // Logic
+        keywords.put("OR", TokenType.OR);
+        keywords.put("AND", TokenType.AND);
+        
+        // Equality
+		keywords.put("EQUALS", TokenType.EQUALS);
+        keywords.put("NOT_EQUALS", TokenType.NOT_EQUALS);
+        keywords.put("GREATER", TokenType.GREATER);
+        keywords.put("GREATER_EQUAL", TokenType.GREATER_EQUAL);
+        keywords.put("LESS", TokenType.LESS);
+        keywords.put("LESS_EQUAL", TokenType.LESS_EQUAL);
+
+        // Arithmetic
+        keywords.put("add", TokenType.ADD);
+        keywords.put("subtract", TokenType.SUB);
+        keywords.put("divide", TokenType.DIV);
+        keywords.put("multiply", TokenType.MULT);
+
+        // Expression
+        keywords.put("if", TokenType.IF);
+        keywords.put("else", TokenType.ELSE);
+        keywords.put("loop_while", TokenType.WHILE);
+        keywords.put("return", TokenType.RETURN);
+
+        // Misc
+        keywords.put("NOT", TokenType.NOT);
+
+        // Types
+        keywords.put("Number", TokenType.TYPE_NUMBER);
+        keywords.put("String", TokenType.TYPE_STRING);
+        keywords.put("Bool", TokenType.TYPE_BOOL);
+
 	}
 
     private final String inputString;
@@ -52,18 +85,33 @@ public class Scanner {
     private void scanToken() {
         char c = advance();
         switch (c) {
-            //White spaces
+            // White spaces
             case ' ', '\t', '\r':
                 break;
             case '\n':
                 line++;
                 break;
-            //Single characters
+
+            // Single characters
             case '(':
                 tokens.add(new Token(TokenType.LEFT_PAREN, "(", null, line));
                 break;
-
-            //String Literal escape checkup!!
+            case ')':
+                tokens.add(new Token(TokenType.RIGHT_PAREN, ")", null, line));
+                break;
+            case '{':
+                tokens.add(new Token(TokenType.LEFT_BRACKET, "{", null, line));
+                break;
+            case '}':
+                tokens.add(new Token(TokenType.RIGHT_BRACKET, "}", null, line));
+                break;
+            case ';':
+                tokens.add(new Token(TokenType.SEMI_COLON, ";", null, line));
+                break;
+            case '#':
+                while (!isAtEnd() && advance() != '\n') ; // Ignore remaining characters on this line
+                line++;
+                break;
             case '\"':
                 string();
                 break;

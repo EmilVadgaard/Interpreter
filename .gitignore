@@ -36,3 +36,9 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Ignore PDF ###
+*.pdf
+
+### Ignore test files ###
+Test.java
