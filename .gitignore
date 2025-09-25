@@ -39,3 +39,6 @@ build/
 
 ### Ignore PDF ###
 *.pdf
+
+### Ignore test files ###
+Test.java

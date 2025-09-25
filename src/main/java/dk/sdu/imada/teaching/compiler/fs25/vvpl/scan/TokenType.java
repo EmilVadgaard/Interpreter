@@ -38,7 +38,6 @@ public enum TokenType {
     //Idetifier
     IDENTIFIER, 
 
-    // TODO add the token types
     // End-of-file
     EOF
 }

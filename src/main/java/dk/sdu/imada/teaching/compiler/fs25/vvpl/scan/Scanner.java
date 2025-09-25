@@ -85,18 +85,33 @@ public class Scanner {
     private void scanToken() {
         char c = advance();
         switch (c) {
-            //White spaces
+            // White spaces
             case ' ', '\t', '\r':
                 break;
             case '\n':
                 line++;
                 break;
-            //Single characters
+
+            // Single characters
             case '(':
                 tokens.add(new Token(TokenType.LEFT_PAREN, "(", null, line));
                 break;
-
-            //String Literal escape checkup!!
+            case ')':
+                tokens.add(new Token(TokenType.RIGHT_PAREN, ")", null, line));
+                break;
+            case '{':
+                tokens.add(new Token(TokenType.LEFT_BRACKET, "{", null, line));
+                break;
+            case '}':
+                tokens.add(new Token(TokenType.RIGHT_BRACKET, "}", null, line));
+                break;
+            case ';':
+                tokens.add(new Token(TokenType.SEMI_COLON, ";", null, line));
+                break;
+            case '#':
+                while (!isAtEnd() && advance() != '\n') ; // Ignore remaining characters on this line
+                line++;
+                break;
             case '\"':
                 string();
                 break;
