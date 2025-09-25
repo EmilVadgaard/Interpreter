@@ -1,0 +1,2 @@
+Må funktiuoner kun tage én eller ingen parametrer?
+Må numrer være .5 eller -.5?
