@@ -33,7 +33,7 @@ public enum TokenType {
     LITERAL_STRING, LITERAL_NUMBER, TRUE, FALSE,
 
     //TYPES
-    TYPE_STRING, TYPE_NUMBER,
+    TYPE_STRING, TYPE_NUMBER, TYPE_BOOL,
 
     //Idetifier
     IDENTIFIER, 
