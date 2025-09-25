@@ -26,6 +26,8 @@ public class Scanner {
         keywords.put("function", TokenType.FUNCTION);
         keywords.put("cast_to", TokenType.CAST_TYPE);
         keywords.put("write_to_console", TokenType.PRINT);
+        keywords.put("true", TokenType.TRUE);
+        keywords.put("false", TokenType.FALSE);
         
         // Logic
         keywords.put("OR", TokenType.OR);
