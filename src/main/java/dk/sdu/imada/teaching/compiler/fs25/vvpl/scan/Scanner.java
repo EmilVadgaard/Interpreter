@@ -96,19 +96,19 @@ public class Scanner {
 
             // Single characters
             case '(':
-                tokens.add(new Token(TokenType.LEFT_PAREN, "(", null, line));
+                addToken(TokenType.LEFT_PAREN, "(");
                 break;
             case ')':
-                tokens.add(new Token(TokenType.RIGHT_PAREN, ")", null, line));
+                addToken(TokenType.RIGHT_PAREN, ")");
                 break;
             case '{':
-                tokens.add(new Token(TokenType.LEFT_BRACKET, "{", null, line));
+                addToken(TokenType.LEFT_BRACKET, "{");
                 break;
             case '}':
-                tokens.add(new Token(TokenType.RIGHT_BRACKET, "}", null, line));
+                addToken(TokenType.RIGHT_BRACKET, "}");
                 break;
             case ';':
-                tokens.add(new Token(TokenType.SEMI_COLON, ";", null, line));
+                addToken(TokenType.SEMI_COLON, ";");
                 break;
             case '#':
                 while (!isAtEnd() && advance() != '\n') ; // Ignore remaining characters on this line
@@ -120,7 +120,10 @@ public class Scanner {
             
             default:
                 if (c == '-' || Character.isDigit(c)){
-                    number(c);
+                    number();
+                }
+                if (Character.isLetter(c) || c == '_'){
+                    identifier();
                 }
         }
     }
@@ -128,31 +131,44 @@ public class Scanner {
     //////////////////////////////////////////////////////////////////////
     // helper methods
     //////////////////////////////////////////////////////////////////////
+    
+    private void addToken(TokenType type, String lexeme){
+        tokens.add(new Token(type, lexeme, null, line));
+    }
+
+    private void addToken(TokenType type, String lexeme, Double literal){
+        tokens.add(new Token(type, lexeme, literal, line));
+    }
+
+    private void addToken(TokenType type, String lexeme, String literal){
+        tokens.add(new Token(type, lexeme, literal, line));
+    }
+    
     private char advance() {
         return inputString.charAt(current++);
     }
 
-    private void number(char first){
+    private void number(){
         boolean dotOccoured = false;
 
-        while (Character.isDigit(peekNext()) || peekNext() == '.'){
-            if (peekNext() == '.') {
+        while (Character.isDigit(peek()) || peek() == '.'){
+            if (peek() == '.') {
                 if (dotOccoured) ;//error
                 else dotOccoured = true;
             } 
             advance();
         }
 
-        String subString = inputString.substring(start, current-1);
+        String subString = inputString.substring(start, current);
 
-        tokens.add(new Token(TokenType.LITERAL_NUMBER, 
+        addToken(TokenType.LITERAL_NUMBER, 
                     subString, 
-                    Double.parseDouble(subString), 
-                    line));
+                    Double.parseDouble(subString));
     }
 
     private void string(){
         boolean newlineOccoured = false;
+        int startLine = line;
 
         while (advance() != '\"' && !isAtEnd()) {
             if (peek() == '\n' && !newlineOccoured){
@@ -164,32 +180,26 @@ public class Scanner {
             
         }
 
+        //Maybe make better
         tokens.add(new Token(TokenType.LITERAL_STRING, 
-                    inputString.substring(start, current-1), 
-                    inputString.substring(start+1, current-2),
-                    line));
+                    inputString.substring(start, current), 
+                    inputString.substring(start+1, current-1),
+                    startLine));
     }
-    /*
-    private void string(){
-        boolean newlineOccoured = false;
 
-        while (peek() != '\"' && !isAtEnd()) {
-            if (peekNext() == '\n' && !newlineOccoured){
-                newlineOccoured = true;
-                line++;
-            } else if(peek() == '\n' && newlineOccoured) {
-                //error
-            }
+    private void identifier(){
+
+        while (Character.isLetterOrDigit(peek()) || peek() == '_'){
             advance();
-            
         }
 
-        tokens.add(new Token(TokenType.LITERAL_STRING, 
-                    inputString.substring(start, current-1), 
-                    inputString.substring(start+1, current-2),
-                    line));
+        String substring = inputString.substring(start, current);
+        if (keywords.containsKey(substring)){
+            addToken(keywords.get(substring), substring);
+        } else {
+            addToken(TokenType.IDENTIFIER, substring, substring);
+        }
     }
-     */
 
     private char peek() {
         if (isAtEnd())
@@ -197,6 +207,7 @@ public class Scanner {
         return inputString.charAt(current);
     }
 
+    //Maybe delete???
     private char peekNext() {
         if (current+1 >= inputString.length())
             return '\0';
