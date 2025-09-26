@@ -1,6 +1,3 @@
-Må funktiuoner kun tage én eller ingen parametrer?
 Må numrer være .5 eller -.5?
-
-Må vi lave "-" minus tegnet til en del af et tal?
 
 Må vi lave testen om hvis den er forkert?

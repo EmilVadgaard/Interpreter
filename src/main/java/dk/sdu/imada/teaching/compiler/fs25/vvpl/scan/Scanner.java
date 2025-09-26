@@ -122,8 +122,10 @@ public class Scanner {
                 break;
             
             default:
-                if (Character.isDigit(c)){
-                    number();
+                if (Character.isDigit(c)) {
+                    number(false);
+                } else if (c == '.') {
+                    number(true);
                 }
                 if (Character.isLetter(c) || c == '_'){
                     identifier();
@@ -151,8 +153,8 @@ public class Scanner {
         return inputString.charAt(current++);
     }
 
-    private void number(){
-        boolean dotOccoured = false;
+    private void number(boolean startDot){
+        boolean dotOccoured = startDot;
 
         while (Character.isDigit(peek()) || peek() == '.'){
             if (peek() == '.') {
