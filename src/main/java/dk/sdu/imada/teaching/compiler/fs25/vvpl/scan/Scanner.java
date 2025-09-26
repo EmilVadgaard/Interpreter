@@ -24,7 +24,7 @@ public class Scanner {
         keywords.put("has_type", TokenType.TYPE_DEF);
         keywords.put("is", TokenType.ASSIGN);
         keywords.put("function", TokenType.FUNCTION);
-        keywords.put("cast_to", TokenType.CAST_TYPE);
+        keywords.put("cast_to", TokenType.CAST);
         keywords.put("write_to_console", TokenType.PRINT);
         keywords.put("true", TokenType.TRUE);
         keywords.put("false", TokenType.FALSE);
@@ -43,7 +43,7 @@ public class Scanner {
 
         // Arithmetic
         keywords.put("add", TokenType.PLUS);
-        keywords.put("subtract", TokenType.MINUS);
+        keywords.put("subtract", TokenType.SUB);
         keywords.put("divide", TokenType.DIV);
         keywords.put("multiply", TokenType.MULT);
 
@@ -102,13 +102,16 @@ public class Scanner {
                 addToken(TokenType.RIGHT_PAREN, ")");
                 break;
             case '{':
-                addToken(TokenType.LEFT_BRACKET, "{");
+                addToken(TokenType.LEFT_BRACE, "{");
                 break;
             case '}':
-                addToken(TokenType.RIGHT_BRACKET, "}");
+                addToken(TokenType.RIGHT_BRACE, "}");
                 break;
             case ';':
-                addToken(TokenType.SEMI_COLON, ";");
+                addToken(TokenType.SEMICOLON, ";");
+                break;
+            case '-':
+                addToken(TokenType.MINUS, "-");
                 break;
             case '#':
                 while (!isAtEnd() && advance() != '\n') ; // Ignore remaining characters on this line
@@ -119,7 +122,7 @@ public class Scanner {
                 break;
             
             default:
-                if (c == '-' || Character.isDigit(c)){
+                if (Character.isDigit(c)){
                     number();
                 }
                 if (Character.isLetter(c) || c == '_'){

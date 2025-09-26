@@ -7,12 +7,12 @@ package dk.sdu.imada.teaching.compiler.fs25.vvpl.scan;
 
 public enum TokenType {
     // Single-character tokens
-    LEFT_BRACKET, RIGHT_BRACKET,
+    LEFT_BRACE, RIGHT_BRACE,
     LEFT_PAREN, RIGHT_PAREN,
-    SEMI_COLON,
+    SEMICOLON,
 
     //Keyword 
-    VAR, TYPE_DEF, ASSIGN, FUNCTION, CAST_TYPE, PRINT,
+    VAR, TYPE_DEF, ASSIGN, FUNCTION, CAST, PRINT,
 
     //Logic and 
     OR, AND, 
@@ -21,7 +21,7 @@ public enum TokenType {
     EQUALS, NOT_EQUALS, GREATER, GREATER_EQUAL, LESS, LESS_EQUAL,
 
     //Arithmetic keywords
-    DIV, PLUS, MINUS, MULT,
+    DIV, PLUS, SUB, MULT, MINUS, 
 
     //Expression Keywords
     IF, ELSE, WHILE, RETURN, 
