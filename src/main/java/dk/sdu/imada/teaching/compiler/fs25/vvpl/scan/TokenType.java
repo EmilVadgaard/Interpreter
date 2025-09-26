@@ -12,7 +12,7 @@ public enum TokenType {
     SEMI_COLON,
 
     //Keyword 
-    VAR, TYPE, ASSIGN, FUNCTION, CAST_TYPE, PRINT,
+    VAR, TYPE_DEF, ASSIGN, FUNCTION, CAST_TYPE, PRINT,
 
     //Logic and 
     OR, AND, 
@@ -21,7 +21,7 @@ public enum TokenType {
     EQUALS, NOT_EQUALS, GREATER, GREATER_EQUAL, LESS, LESS_EQUAL,
 
     //Arithmetic keywords
-    DIV, ADD, SUB, MULT,
+    DIV, PLUS, MINUS, MULT,
 
     //Expression Keywords
     IF, ELSE, WHILE, RETURN, 
@@ -30,10 +30,10 @@ public enum TokenType {
     NOT, 
 
     //Literal
-    LITERAL_STRING, LITERAL_NUMBER, TRUE, FALSE,
+    STRING, NUMBER, TRUE, FALSE,
 
     //TYPES
-    TYPE_STRING, TYPE_NUMBER, TYPE_BOOL,
+    STRING_TYPE, NUMBER_TYPE, BOOL_TYPE,
 
     //Idetifier
     IDENTIFIER, 

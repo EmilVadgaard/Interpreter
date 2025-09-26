@@ -21,7 +21,7 @@ public class Scanner {
         
         // Keyword
         keywords.put("variable", TokenType.VAR);
-        keywords.put("has_type", TokenType.TYPE);
+        keywords.put("has_type", TokenType.TYPE_DEF);
         keywords.put("is", TokenType.ASSIGN);
         keywords.put("function", TokenType.FUNCTION);
         keywords.put("cast_to", TokenType.CAST_TYPE);
@@ -42,8 +42,8 @@ public class Scanner {
         keywords.put("LESS_EQUAL", TokenType.LESS_EQUAL);
 
         // Arithmetic
-        keywords.put("add", TokenType.ADD);
-        keywords.put("subtract", TokenType.SUB);
+        keywords.put("add", TokenType.PLUS);
+        keywords.put("subtract", TokenType.MINUS);
         keywords.put("divide", TokenType.DIV);
         keywords.put("multiply", TokenType.MULT);
 
@@ -57,9 +57,9 @@ public class Scanner {
         keywords.put("NOT", TokenType.NOT);
 
         // Types
-        keywords.put("Number", TokenType.TYPE_NUMBER);
-        keywords.put("String", TokenType.TYPE_STRING);
-        keywords.put("Bool", TokenType.TYPE_BOOL);
+        keywords.put("Number", TokenType.NUMBER_TYPE);
+        keywords.put("String", TokenType.STRING_TYPE);
+        keywords.put("Bool", TokenType.BOOL_TYPE);
 
 	}
 
@@ -161,7 +161,7 @@ public class Scanner {
 
         String subString = inputString.substring(start, current);
 
-        addToken(TokenType.LITERAL_NUMBER, 
+        addToken(TokenType.NUMBER, 
                     subString, 
                     Double.parseDouble(subString));
     }
@@ -181,7 +181,7 @@ public class Scanner {
         }
 
         //Maybe make better
-        tokens.add(new Token(TokenType.LITERAL_STRING, 
+        tokens.add(new Token(TokenType.STRING, 
                     inputString.substring(start, current), 
                     inputString.substring(start+1, current-1),
                     startLine));
@@ -197,7 +197,7 @@ public class Scanner {
         if (keywords.containsKey(substring)){
             addToken(keywords.get(substring), substring);
         } else {
-            addToken(TokenType.IDENTIFIER, substring, substring);
+            addToken(TokenType.IDENTIFIER, substring);
         }
     }
 
