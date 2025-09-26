@@ -1,0 +1,5 @@
+varDecl -bliver en- Stmt
+
+funcDecl -kombineres med- function
+
+args -bliver en liste af- expr
