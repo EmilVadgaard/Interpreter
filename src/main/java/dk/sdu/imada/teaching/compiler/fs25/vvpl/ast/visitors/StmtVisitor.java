@@ -1,8 +1,8 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors;
 
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.VarDecl;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.BlockStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ReturnStmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.VarDecl;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.IfStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.PrintStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.WhileStmt;
@@ -25,5 +25,7 @@ public interface StmtVisitor<T> {
     public T visit(WhileStmt whileStmt);
 
     public T visit(ExprStmt exprStmt);
+
+    public T visit(VarDecl varDecl);
 
 }

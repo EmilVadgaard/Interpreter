@@ -120,7 +120,7 @@ public class Scanner {
             case '\"':
                 string();
                 break;
-            
+                
             default:
                 if (Character.isDigit(c)) {
                     number(false);

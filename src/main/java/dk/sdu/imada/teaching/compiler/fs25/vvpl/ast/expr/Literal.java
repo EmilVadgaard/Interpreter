@@ -7,16 +7,12 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 public class Literal extends Expr {
     public final Token literal;
 
-    
-
     public Literal(Token literal) {
         this.literal = literal;
     }
 
-
-
     public <T> T accept(ExprVisitor<T> visitor) {
         return visitor.visit(this);
     }
-    
+
 }
