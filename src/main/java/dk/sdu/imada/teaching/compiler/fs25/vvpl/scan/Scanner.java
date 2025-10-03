@@ -167,7 +167,7 @@ public class Scanner {
         String subString = inputString.substring(start, current);
 
         addToken(TokenType.NUMBER, 
-                    subString, 
+                    subString,
                     Double.parseDouble(subString));
     }
 
