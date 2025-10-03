@@ -21,7 +21,7 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.TokenType;
 
 /**
- * @author Sandra Greiner
+ * @author Victor Gøth Ellefsen, Emil Vadgaard Nielsen
  * @version CompilerConstruction FT 2025
  */
 
@@ -42,7 +42,6 @@ public class Parser {
 
         // DO STUFF
         while (!isAtEnd()) {
-            System.out.println("current: " + current);
             statements.add(decl());
         }
 
@@ -94,7 +93,7 @@ public class Parser {
     }
 
     private Expr expression() {
-        if (peek().type.equals(TokenType.IDENTIFIER)) {
+        if (peekNext().type.equals(TokenType.ASSIGN)) {
             Token id = peek();
             consume(TokenType.IDENTIFIER);
             consume(TokenType.ASSIGN);
@@ -275,7 +274,9 @@ public class Parser {
             return true;
         }
         // Error
+        System.out.println("current: " + current);
         System.out.println("Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString() );
+        current++;
         return false;
     }
 
@@ -345,8 +346,12 @@ public class Parser {
         return tokens.get(current);
     }
 
+    private Token peekNext() {
+        return tokens.get(current+1);
+    }
+
     private boolean isAtEnd() {
-        return current >= tokens.size();
+        return current >= tokens.size() - 1;
     }
 
 }
