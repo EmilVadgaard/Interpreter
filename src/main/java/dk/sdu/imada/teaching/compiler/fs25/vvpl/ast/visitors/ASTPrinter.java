@@ -157,37 +157,52 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
 
   public String visit(Primary primary) {
     String out = "";
-    if (primary.value instanceof Identifier) {
-      out = addLine(out, "VariableExpr");
-    } else {
-      out = addLine(out, "LiteralExpr");
-    }
-    indent++;
-    if (primary.type != null) {
-      out = addLine(out, "Cast_To " + primary.type.lexeme);
-    }
     out = out.concat(primary.value.accept(this));
-    indent--;
+    if (primary.type != null) {
+      out = addCast(out, primary.type.lexeme);
+    }
     return out;
   }
 
   public String visit(Identifier identifier) {
     String out = "";
+    out = addLine(out, "VariableExpr");
+    indent++;
     out = addLine(out, identifier.value.lexeme);
+    indent--;
     return out;
   }
 
   public String visit(Literal literal) {
     String out = "";
+    out = addLine(out, "LiteralExpr");
+    indent++;
     if (literal.literal.type.equals(TokenType.NUMBER))
       out = addLine(out, literal.literal.literal.toString());
     else
       out = addLine(out, literal.literal.lexeme);
+    indent--;
     return out;
   }
 
   private String addLine(String out, String str) {
     return out.concat("  ".repeat(indent) + str + "\n");
+  }
+
+  private String addCast(String out, String str) {
+    int i;
+    for (i = 0; i < out.length(); i++) {
+      if (out.charAt(i) == '\n')
+        break;
+    }
+
+    String left = out.substring(0, i+1);
+    String right = out.substring(i+1, out.length());
+
+    left = left.concat("  ".repeat(indent+1) + "Cast_To " + str + "\n");
+    left = left.concat(right);
+
+    return left;
   }
 
 }
