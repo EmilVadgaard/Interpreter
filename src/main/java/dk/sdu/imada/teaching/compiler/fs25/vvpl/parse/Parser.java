@@ -42,7 +42,11 @@ public class Parser {
 
         // DO STUFF
         while (!isAtEnd()) {
-            statements.add(decl());
+            try {
+                statements.add(decl());
+            } catch (RuntimeException e) {
+                synchronize();
+            }
         }
 
         consume(TokenType.EOF);
@@ -51,9 +55,34 @@ public class Parser {
     }
 
     private Stmt decl() {
-        if (peek().type.equals(TokenType.VAR)) 
+        if (peek().type.equals(TokenType.VAR))
             return varDecl();
         return statement();
+    }
+
+    private void synchronize() {
+        boolean syncPointFound = false;
+        while (!syncPointFound) {
+            switch (peek().type) {
+                case IF:
+                case WHILE:
+                case PRINT:
+                case LEFT_BRACE:
+                case VAR:
+                case EOF:
+                    syncPointFound = true;
+                    break;
+                case RIGHT_BRACE:
+                case SEMICOLON:
+                    current++;
+                    syncPointFound = true;
+                    break;
+            }
+            if (!syncPointFound)
+                current++;
+            if (isAtEnd())
+                syncPointFound = true;
+        }
     }
 
     private Stmt varDecl() {
@@ -268,16 +297,14 @@ public class Parser {
         return new IfStmt(expr, thenBranch, elseBranch);
     }
 
-    private boolean consume(TokenType t) {
+    private boolean consume(TokenType t) throws RuntimeException {
         if (t.equals(tokens.get(current).type)) {
             current++;
             return true;
         }
-        // Error
-        System.out.println("current: " + current);
-        System.out.println("Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString() );
-        current++;
-        return false;
+
+        throw new RuntimeException(
+                "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString());
     }
 
     private boolean consumeTypes() {
@@ -294,8 +321,8 @@ public class Parser {
             return true;
         }
 
-        // Error
-        return false;
+        throw new RuntimeException(
+                "Unrecognized token, expected TYPE" + " got: " + tokens.get(current).type.toString());
     }
 
     private boolean consumeOperators() {
@@ -316,8 +343,8 @@ public class Parser {
             return true;
         }
 
-        // Error
-        return false;
+        throw new RuntimeException(
+                "Unrecognized token, expected OPERATOR " + "got: " + tokens.get(current).type.toString());
     }
 
     private boolean consumeLiterals() {
@@ -338,8 +365,8 @@ public class Parser {
             return true;
         }
 
-        // Error
-        return false;
+        throw new RuntimeException(
+                "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString());
     }
 
     private Token peek() {
@@ -347,7 +374,7 @@ public class Parser {
     }
 
     private Token peekNext() {
-        return tokens.get(current+1);
+        return tokens.get(current + 1);
     }
 
     private boolean isAtEnd() {

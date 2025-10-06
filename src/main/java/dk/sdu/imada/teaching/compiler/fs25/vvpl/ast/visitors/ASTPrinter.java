@@ -30,10 +30,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
   }
 
   public String print(Stmt stmt) {
-    String res = stmt.accept(this);
-    System.out.println(res);
-    return res;
-    // return stmt.accept(this);
+     return stmt.accept(this);
   }
 
   public String visit(VarDecl varDecl) {
