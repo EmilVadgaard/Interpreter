@@ -3,9 +3,9 @@ package dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Assign;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Binary;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.GroupingExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Identifier;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Literal;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Primary;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Unary;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.BlockStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ExprStmt;
@@ -30,7 +30,11 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
   }
 
   public String print(Stmt stmt) {
-     return stmt.accept(this);
+    String res = stmt.accept(this);
+    System.out.println(res);
+    return res; 
+    
+    //return stmt.accept(this);
   }
 
   public String visit(VarDecl varDecl) {
@@ -152,12 +156,15 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     return out;
   }
 
-  public String visit(Primary primary) {
+  public String visit(GroupingExpr groupingExpr) {
     String out = "";
-    out = out.concat(primary.value.accept(this));
-    if (primary.type != null) {
-      out = addCast(out, primary.type.lexeme);
+    out = addLine(out, "GroupingExpr");
+    indent++;
+    if (groupingExpr.castType != null) {
+      out = addLine(out, "Cast_To " + groupingExpr.castType.lexeme);
     }
+    out = out.concat(groupingExpr.innerExpr.accept(this));
+    indent--;
     return out;
   }
 
@@ -165,6 +172,9 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     String out = "";
     out = addLine(out, "VariableExpr");
     indent++;
+    if (identifier.castType != null) {
+      out = addLine(out, "Cast_To " + identifier.castType.lexeme);
+    }
     out = addLine(out, identifier.value.lexeme);
     indent--;
     return out;
@@ -174,6 +184,9 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     String out = "";
     out = addLine(out, "LiteralExpr");
     indent++;
+    if (literal.castType != null) {
+      out = addLine(out, "Cast_To " + literal.castType.lexeme);
+    }
     if (literal.literal.type.equals(TokenType.NUMBER))
       out = addLine(out, literal.literal.literal.toString());
     else
@@ -201,5 +214,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
 
     return left;
   }
+
+  
 
 }

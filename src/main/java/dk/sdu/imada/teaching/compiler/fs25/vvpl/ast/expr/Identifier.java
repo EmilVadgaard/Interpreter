@@ -5,10 +5,12 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class Identifier extends Expr {
+    public final Token castType;
     public final Token value;
 
 
-    public Identifier(Token value) {
+    public Identifier(Token value, Token castType) {
+        this.castType = castType;
         this.value = value;
     }
 

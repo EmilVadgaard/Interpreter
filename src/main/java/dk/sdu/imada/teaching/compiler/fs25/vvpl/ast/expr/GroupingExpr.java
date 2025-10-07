@@ -4,16 +4,18 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
-public class Primary extends Expr {
-    public final Token type;
-    public final Expr value;
+public class GroupingExpr extends Expr {
+    public final Token castType;
+    public final Expr innerExpr;
 
-    public Primary(Token castTo, Expr value) {
-        this.type = castTo;
-        this.value = value;
+    
+    public GroupingExpr(Token castType, Expr innerExpr) {
+        this.castType = castType;
+        this.innerExpr = innerExpr;
     }
 
     public <T> T accept(ExprVisitor<T> visitor) {
         return visitor.visit(this);
     }
+    
 }

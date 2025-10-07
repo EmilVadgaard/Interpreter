@@ -5,9 +5,11 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class Literal extends Expr {
+    public final Token castType;
     public final Token literal;
 
-    public Literal(Token literal) {
+    public Literal(Token literal, Token castType) {
+        this.castType = castType;
         this.literal = literal;
     }
 
