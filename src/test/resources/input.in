@@ -1,8 +1,5 @@
-{
-    add ( 5 );
-    add ( 1 2 )
-    add ( 3 4 );
-}
+multiply ( 5 3 );
 
-write_to_console cast_to Number "Hello World!";
-variable b has_type Bool is cast_to Bool ( add(1 2) );
+variable b has_type String is cast_to String ( divide (5 -3) );
+
+cast_to Number b;

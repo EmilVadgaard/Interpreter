@@ -64,16 +64,16 @@ public class Parser {
         boolean syncPointFound = false;
         while (!syncPointFound) {
             switch (peek().type) {
-                case IF:
-                case WHILE:
-                case PRINT:
-                case LEFT_BRACE:
-                case VAR:
-                case EOF:
+                case TokenType.IF:
+                case TokenType.WHILE:
+                case TokenType.PRINT:
+                case TokenType.LEFT_BRACE:
+                case TokenType.VAR:
+                case TokenType.EOF:
                     syncPointFound = true;
                     break;
-                case RIGHT_BRACE:
-                case SEMICOLON:
+                case TokenType.RIGHT_BRACE:
+                case TokenType.SEMICOLON:
                     current++;
                     syncPointFound = true;
                     break;
@@ -301,7 +301,7 @@ public class Parser {
             current++;
             return true;
         }
-
+        //Temporary solution
         throw new RuntimeException(
                 "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString());
     }
@@ -320,6 +320,7 @@ public class Parser {
             return true;
         }
 
+        //Temporary solution
         throw new RuntimeException(
                 "Unrecognized token, expected TYPE" + " got: " + tokens.get(current).type.toString());
     }
@@ -341,7 +342,7 @@ public class Parser {
             current++;
             return true;
         }
-
+        //Temporary solution
         throw new RuntimeException(
                 "Unrecognized token, expected OPERATOR " + "got: " + tokens.get(current).type.toString());
     }
@@ -363,7 +364,7 @@ public class Parser {
             current++;
             return true;
         }
-
+        //Temporary solution
         throw new RuntimeException(
                 "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString());
     }

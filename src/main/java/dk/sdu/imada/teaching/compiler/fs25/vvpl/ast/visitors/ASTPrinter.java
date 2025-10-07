@@ -29,12 +29,8 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     indent = 0;
   }
 
-  public String print(Stmt stmt) {
-    String res = stmt.accept(this);
-    System.out.println(res);
-    return res; 
-    
-    //return stmt.accept(this);
+  public String print(Stmt stmt) {    
+    return stmt.accept(this);
   }
 
   public String visit(VarDecl varDecl) {
@@ -196,25 +192,8 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
   }
 
   private String addLine(String out, String str) {
-    return out.concat("  ".repeat(indent) + str + "\n");
+    return out.concat("  ".repeat(indent) + str + System.lineSeparator());
   }
-
-  private String addCast(String out, String str) {
-    int i;
-    for (i = 0; i < out.length(); i++) {
-      if (out.charAt(i) == '\n')
-        break;
-    }
-
-    String left = out.substring(0, i+1);
-    String right = out.substring(i+1, out.length());
-
-    left = left.concat("  ".repeat(indent+1) + "Cast_To " + str + "\n");
-    left = left.concat(right);
-
-    return left;
-  }
-
-  
+ 
 
 }

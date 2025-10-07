@@ -1,0 +1,27 @@
+<MULT,multiply> Literal: null, Line: 1
+<LEFT_PAREN,(> Literal: null, Line: 1
+<NUMBER,5> Literal: 5.0, Line: 1
+<NUMBER,3> Literal: 3.0, Line: 1
+<RIGHT_PAREN,)> Literal: null, Line: 1
+<SEMICOLON,;> Literal: null, Line: 1
+
+<VAR,variable> Literal: null, Line: 3
+<IDENTIFIER,b> Literal: null, Line: 3
+<TYPE_DEF,has_type> Literal: null, Line: 3
+<STRING_TYPE,String> Literal: null, Line: 3
+<ASSIGN,is> Literal: null, Line: 3
+<CAST,cast_to> Literal: null, Line: 3
+<STRING_TYPE,String> Literal: null, Line: 3
+<LEFT_PAREN,(> Literal: null, Line: 3
+<DIV,divide> Literal: null, Line: 3
+<LEFT_PAREN,(> Literal: null, Line: 3
+<NUMBER,5> Literal: 5.0, Line: 3
+<MINUS,-> Literal: null, Line: 3
+<NUMBER,3> Literal: 3.0, Line: 3
+<RIGHT_PAREN,)> Literal: null, Line: 3
+<RIGHT_PAREN,)> Literal: null, Line: 3
+<SEMICOLON,;> Literal: null, Line: 3
+
+<CAST,cast_to> Literal: null, Line: 5
+<NUMBER_TYPE,Number> Literal: null, Line: 5
+<IDENTIFIER,b> Literal: null, Line: 5

@@ -1,0 +1,24 @@
+ExprStmt
+  BinaryExpr
+    LiteralExpr
+      5.0
+    multiply
+    LiteralExpr
+      3.0
+VarDecl
+  b
+  String
+  GroupingExpr
+    Cast_To String
+    BinaryExpr
+      LiteralExpr
+        5.0
+      divide
+      UnaryExpr
+        -
+        LiteralExpr
+          3.0
+ExprStmt
+  VariableExpr
+    Cast_To Number
+    b
