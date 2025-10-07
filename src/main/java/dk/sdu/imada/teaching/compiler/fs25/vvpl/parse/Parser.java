@@ -7,9 +7,9 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Assign;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Binary;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.GroupingExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Identifier;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Literal;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Primary;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Unary;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.BlockStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ExprStmt;
@@ -230,21 +230,20 @@ public class Parser {
             newType = peek();
             consumeTypes();
         }
-        Expr expr;
         if (peek().type.equals(TokenType.LEFT_PAREN)) {
             consume(TokenType.LEFT_PAREN);
-            expr = expression();
+            Expr expr = expression();
             consume(TokenType.RIGHT_PAREN);
+            return new GroupingExpr(newType, expr);
         } else if (peek().type.equals(TokenType.IDENTIFIER)) {
-            expr = new Identifier(peek());
+            Token id = peek();
             consume(TokenType.IDENTIFIER);
+            return new Identifier(id, newType);
         } else {
-            Token literal = peek();
+            Token lit = peek();
             consumeLiterals();
-            expr = new Literal(literal);
+            return new Literal(lit, newType);
         }
-
-        return new Primary(newType, expr);
     }
 
     private Stmt expressionStatement() {
