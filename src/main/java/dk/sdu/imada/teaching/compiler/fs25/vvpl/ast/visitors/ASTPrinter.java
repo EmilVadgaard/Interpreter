@@ -1,12 +1,12 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Assign;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Binary;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.AssignExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.BinaryExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.GroupingExpr;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Identifier;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Literal;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Unary;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.VariableExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.LiteralExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.UnaryExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.BlockStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ExprStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.IfStmt;
@@ -57,7 +57,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     return out;
   }
 
-  public String visit(Assign assign) {
+  public String visit(AssignExpr assign) {
     String out = "";
     out = addLine(out, "AssignExpr");
     indent++;
@@ -114,7 +114,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     throw new UnsupportedOperationException("not yet implemented");
   }
 
-  public String visit(Binary binary) {
+  public String visit(BinaryExpr binary) {
     String out = "";
 
     if (binary.op == null) {
@@ -142,7 +142,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     return false;
   }
 
-  public String visit(Unary unary) {
+  public String visit(UnaryExpr unary) {
     String out = "";
     out = addLine(out, "UnaryExpr");
     indent++;
@@ -164,7 +164,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     return out;
   }
 
-  public String visit(Identifier identifier) {
+  public String visit(VariableExpr identifier) {
     String out = "";
     out = addLine(out, "VariableExpr");
     indent++;
@@ -176,7 +176,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     return out;
   }
 
-  public String visit(Literal literal) {
+  public String visit(LiteralExpr literal) {
     String out = "";
     out = addLine(out, "LiteralExpr");
     indent++;

@@ -1,11 +1,11 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors;
 
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Assign;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Binary;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.AssignExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.BinaryExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.GroupingExpr;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Identifier;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Unary;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Literal;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.VariableExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.UnaryExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.LiteralExpr;
 
 /**
  * @author Sandra Greiner
@@ -14,16 +14,16 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Literal;
 
 public interface ExprVisitor<T> {
 
-    public T visit(Binary binary);
+    public T visit(BinaryExpr binary);
 
-    public T visit(Unary unary);
+    public T visit(UnaryExpr unary);
 
-    public T visit(Literal literal);
+    public T visit(LiteralExpr literal);
 
-    public T visit(Assign assign);
+    public T visit(AssignExpr assign);
 
 
-    public T visit(Identifier identifier);
+    public T visit(VariableExpr identifier);
 
     public T visit(GroupingExpr groupingExpr);
 

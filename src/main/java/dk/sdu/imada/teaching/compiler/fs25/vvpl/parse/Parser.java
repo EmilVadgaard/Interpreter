@@ -5,12 +5,12 @@ import java.util.List;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Assign;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Binary;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.AssignExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.BinaryExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.GroupingExpr;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Identifier;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Literal;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.Unary;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.VariableExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.LiteralExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.UnaryExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.BlockStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ExprStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.IfStmt;
@@ -128,7 +128,7 @@ public class Parser {
             consume(TokenType.ASSIGN);
             Expr expr = expression();
 
-            return new Assign(id, expr);
+            return new AssignExpr(id, expr);
         } else {
             return logicOr();
         }
@@ -144,7 +144,7 @@ public class Parser {
             right = logicAnd();
         }
 
-        return new Binary(left, op, right);
+        return new BinaryExpr(left, op, right);
     }
 
     private Expr logicAnd() {
@@ -157,7 +157,7 @@ public class Parser {
             right = equality();
         }
 
-        return new Binary(left, op, right);
+        return new BinaryExpr(left, op, right);
     }
 
     private Expr equality() {
@@ -171,7 +171,7 @@ public class Parser {
             right = comparison();
         }
 
-        return new Binary(left, op, right);
+        return new BinaryExpr(left, op, right);
     }
 
     private Expr comparison() {
@@ -187,7 +187,7 @@ public class Parser {
             right = term();
         }
 
-        return new Binary(left, op, right);
+        return new BinaryExpr(left, op, right);
     }
 
     private Expr term() {
@@ -203,7 +203,7 @@ public class Parser {
             Expr right = term();
             consume(TokenType.RIGHT_PAREN);
 
-            return new Binary(left, op, right);
+            return new BinaryExpr(left, op, right);
         }
         return unary();
     }
@@ -213,7 +213,7 @@ public class Parser {
             Token op = peek();
             consume(op.type);
             Expr next = unary();
-            return new Unary(next, op);
+            return new UnaryExpr(next, op);
         }
 
         return call();
@@ -238,11 +238,11 @@ public class Parser {
         } else if (peek().type.equals(TokenType.IDENTIFIER)) {
             Token id = peek();
             consume(TokenType.IDENTIFIER);
-            return new Identifier(id, newType);
+            return new VariableExpr(id, newType);
         } else {
             Token lit = peek();
             consumeLiterals();
-            return new Literal(lit, newType);
+            return new LiteralExpr(lit, newType);
         }
     }
 

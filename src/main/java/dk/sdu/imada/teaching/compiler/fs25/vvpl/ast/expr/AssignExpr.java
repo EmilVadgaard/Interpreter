@@ -4,17 +4,18 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
-public class Literal extends Expr {
-    public final Token castType;
-    public final Token literal;
+public class AssignExpr extends Expr {
+    public final Token ID;
+    public final Expr expr;
 
-    public Literal(Token literal, Token castType) {
-        this.castType = castType;
-        this.literal = literal;
+    public AssignExpr(Token iD, Expr expr) {
+        ID = iD;
+        this.expr = expr;
     }
 
+
+    @Override
     public <T> T accept(ExprVisitor<T> visitor) {
         return visitor.visit(this);
     }
-
 }

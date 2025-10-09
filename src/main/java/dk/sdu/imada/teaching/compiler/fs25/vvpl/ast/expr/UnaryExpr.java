@@ -4,11 +4,11 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
-public class Unary extends Expr {
+public class UnaryExpr extends Expr {
     public final Expr expr;
     public final Token operator;
 
-    public Unary(Expr expr, Token operator) {
+    public UnaryExpr(Expr expr, Token operator) {
         this.expr = expr;
         this.operator = operator;
     }
