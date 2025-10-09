@@ -1,3 +1,0 @@
-Må numrer være .5 eller -.5?
-
-Må vi lave testen om hvis den er forkert?

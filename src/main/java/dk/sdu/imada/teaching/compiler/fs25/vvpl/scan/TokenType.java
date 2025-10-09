@@ -1,7 +1,7 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.scan;
 
 /**
- * @author Sandra Greiner
+ * @author Victor Gøth Ellefsen, Emil Vadgaard Nielsen
  * @version CompilerConstruction FT 2025
  */
 

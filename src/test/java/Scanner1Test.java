@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * @author Sandra Greiner
+ * @author Victor Gøth Ellefsen, Emil Vadgaard Nielsen
  * @version CompilerConstruction FT 2025
  */
 

@@ -9,7 +9,7 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.WhileStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ExprStmt;
 
 /**
- * @author Sandra Greiner
+ * @author Victor Gøth Ellefsen, Emil Vadgaard Nielsen
  * @version CompilerConstruction FT 2025
  */
 

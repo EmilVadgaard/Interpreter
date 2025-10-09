@@ -8,7 +8,7 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.UnaryExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.LiteralExpr;
 
 /**
- * @author Sandra Greiner
+ * @author Victor Gøth Ellefsen, Emil Vadgaard Nielsen
  * @version CompilerConstruction FT 2025
  */
 

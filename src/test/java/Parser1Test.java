@@ -15,7 +15,7 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * @author Sandra Greiner
+ * @author Victor Gøth Ellefsen, Emil Vadgaard Nielsen
  * @version Compiler Construction FT 2025
  */
 public class Parser1Test {
