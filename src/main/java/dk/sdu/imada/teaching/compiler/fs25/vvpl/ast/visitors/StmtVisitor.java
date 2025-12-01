@@ -4,9 +4,11 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.BlockStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ReturnStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.VarDecl;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.IfStmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ParamStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.PrintStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.WhileStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ExprStmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.FuncDecl;
 
 /**
  * @author Victor Gøth Ellefsen, Emil Vadgaard Nielsen
