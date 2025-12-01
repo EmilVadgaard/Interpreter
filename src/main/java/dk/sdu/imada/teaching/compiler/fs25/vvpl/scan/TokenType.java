@@ -9,7 +9,7 @@ public enum TokenType {
     // Single-character tokens
     LEFT_BRACE, RIGHT_BRACE,
     LEFT_PAREN, RIGHT_PAREN,
-    SEMICOLON,
+    SEMICOLON, COMMA,
 
     //Keyword 
     VAR, TYPE_DEF, ASSIGN, FUNCTION, CAST, PRINT,

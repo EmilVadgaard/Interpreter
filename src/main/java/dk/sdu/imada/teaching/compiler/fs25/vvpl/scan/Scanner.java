@@ -23,15 +23,20 @@ public class Scanner {
         keywords.put("variable", TokenType.VAR);
         keywords.put("has_type", TokenType.TYPE_DEF);
         keywords.put("is", TokenType.ASSIGN);
-        keywords.put("function", TokenType.FUNCTION);
         keywords.put("cast_to", TokenType.CAST);
         keywords.put("write_to_console", TokenType.PRINT);
         keywords.put("true", TokenType.TRUE);
         keywords.put("false", TokenType.FALSE);
+        keywords.put("if", TokenType.IF);
+        keywords.put("else", TokenType.ELSE);
+        keywords.put("loop_while", TokenType.WHILE);
+        keywords.put("function", TokenType.FUNCTION);
+        keywords.put("return", TokenType.RETURN);
         
         // Logic
         keywords.put("OR", TokenType.OR);
         keywords.put("AND", TokenType.AND);
+        keywords.put("NOT", TokenType.NOT);
         
         // Equality
 		keywords.put("EQUALS", TokenType.EQUALS);
@@ -46,15 +51,6 @@ public class Scanner {
         keywords.put("subtract", TokenType.SUB);
         keywords.put("divide", TokenType.DIV);
         keywords.put("multiply", TokenType.MULT);
-
-        // Expression
-        keywords.put("if", TokenType.IF);
-        keywords.put("else", TokenType.ELSE);
-        keywords.put("loop_while", TokenType.WHILE);
-        keywords.put("return", TokenType.RETURN);
-
-        // Misc
-        keywords.put("NOT", TokenType.NOT);
 
         // Types
         keywords.put("Number", TokenType.NUMBER_TYPE);
@@ -120,7 +116,9 @@ public class Scanner {
             case '\"':
                 string();
                 break;
-                
+            case ',':
+                addToken(TokenType.COMMA, ",");    
+                break;            
             default:
                 if (Character.isDigit(c)) {
                     number(false);

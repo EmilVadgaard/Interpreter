@@ -28,4 +28,8 @@ public interface StmtVisitor<T> {
 
     public T visit(VarDecl varDecl);
 
+    public T visit(FuncDecl funcDecl);
+
+    public T visit(ParamStmt paramStmt);
+
 }

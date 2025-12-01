@@ -9,7 +9,9 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.LiteralExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.UnaryExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.BlockStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ExprStmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.FuncDecl;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.IfStmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ParamStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.PrintStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ReturnStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.VarDecl;
@@ -193,6 +195,18 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
 
   private String addLine(String out, String str) {
     return out.concat("  ".repeat(indent) + str + System.lineSeparator());
+  }
+
+  @Override
+  public String visit(FuncDecl funcDecl) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'visit'");
+  }
+
+  @Override
+  public String visit(ParamStmt paramStmt) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'visit'");
   }
  
 
