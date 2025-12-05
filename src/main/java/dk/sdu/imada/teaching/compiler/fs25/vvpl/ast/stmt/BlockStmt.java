@@ -6,10 +6,10 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
 
 public class BlockStmt extends Stmt {
-    public final List<Stmt> list;
+    public final List<Stmt> stmts;
 
-    public BlockStmt(List<Stmt> list){
-        this.list = list;
+    public BlockStmt(List<Stmt> stmts){
+        this.stmts = stmts;
     }
 
     public <T> T accept(StmtVisitor<T> visitor){

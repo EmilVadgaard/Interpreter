@@ -3,6 +3,7 @@ package dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.AssignExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.BinaryExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.CallExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.GroupingExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.VariableExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.LiteralExpr;
@@ -113,7 +114,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
   }
 
   public String visit(ReturnStmt returnStmt) {
-    throw new UnsupportedOperationException("not yet implemented");
+    return "return";
   }
 
   public String visit(BinaryExpr binary) {
@@ -199,14 +200,17 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
 
   @Override
   public String visit(FuncDecl funcDecl) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'visit'");
+    return "function";
   }
 
   @Override
   public String visit(ParamStmt paramStmt) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'visit'");
+    return "param";
+  }
+
+  @Override
+  public String visit(CallExpr callExpr) {
+    return "call";
   }
  
 

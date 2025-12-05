@@ -128,6 +128,7 @@ public class Scanner {
                 if (Character.isLetter(c) || c == '_'){
                     identifier();
                 }
+                //Error, you gave unexpected char
         }
     }
 

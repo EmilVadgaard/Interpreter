@@ -8,13 +8,15 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class FuncDecl extends Stmt {
-    private Token identifier;
-    private List<ParamStmt> parameters;
-    private BlockStmt body;
+    public final Token identifier;
+    public final List<Stmt> parameters;
+    public final Token type;
+    public final Stmt body;
 
-    public FuncDecl(Token identifier, List<ParamStmt> parameters, BlockStmt body) {
+    public FuncDecl(Token identifier, List<Stmt> parameters, Token type, Stmt body) {
         this.identifier = identifier;
         this.parameters = parameters;
+        this.type = type;
         this.body = body;
     }
     

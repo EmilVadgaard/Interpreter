@@ -3,3 +3,10 @@ multiply ( 5 3 );
 variable b has_type String is cast_to String ( divide (5 -3) );
 
 cast_to Number b;
+
+function test(var1 has_type Number, var69 has_type Bool) has_type Number {
+    multiply ( 7 6 );
+    return 7;
+}
+
+test(2, 3);

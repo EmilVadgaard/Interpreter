@@ -3,18 +3,23 @@ package dk.sdu.imada.teaching.compiler.fs25.vvpl.parse;
 import java.util.ArrayList;
 import java.util.List;
 
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.AssignExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.BinaryExpr;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.CallExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.GroupingExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.VariableExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.LiteralExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.UnaryExpr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.BlockStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ExprStmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.FuncDecl;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.IfStmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ParamStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.PrintStmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ReturnStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.VarDecl;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.WhileStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
@@ -31,6 +36,8 @@ public class Parser {
 
     private List<Stmt> statements;
 
+    private List<ParseException> parseErrors = new ArrayList<>();
+
     private int current = 0;
 
     public Parser(List<Token> tokens) {
@@ -44,19 +51,30 @@ public class Parser {
         while (!isAtEnd()) {
             try {
                 statements.add(decl());
-            } catch (RuntimeException e) {
+            } catch (ParseException e) {
+                parseErrors.add(e);
                 synchronize();
             }
         }
 
         consume(TokenType.EOF);
 
-        return statements;
+        if (!parseErrors.isEmpty()) {
+            StringBuilder parseErrorMessages = new StringBuilder();
+            for (ParseException e : parseErrors) {
+                parseErrorMessages.append(e.getLocalizedMessage());
+            }
+            throw new ParseException(ErrorTypeStrings.PARSE_ERROR.toString() + parseErrorMessages.toString());
+        } else {
+            return statements;
+        }
     }
 
     private Stmt decl() {
         if (peek().type.equals(TokenType.VAR))
             return varDecl();
+        else if (peek().type.equals(TokenType.FUNCTION))
+            return funcDecl();
         return statement();
     }
 
@@ -68,11 +86,12 @@ public class Parser {
                 case TokenType.WHILE:
                 case TokenType.PRINT:
                 case TokenType.LEFT_BRACE:
+                case TokenType.RETURN:
                 case TokenType.VAR:
                 case TokenType.EOF:
+                case TokenType.RIGHT_BRACE:
                     syncPointFound = true;
                     break;
-                case TokenType.RIGHT_BRACE:
                 case TokenType.SEMICOLON:
                     current++;
                     syncPointFound = true;
@@ -84,6 +103,7 @@ public class Parser {
                 syncPointFound = true;
         }
     }
+
 
     private Stmt varDecl() {
         consume(TokenType.VAR);
@@ -105,8 +125,41 @@ public class Parser {
         return new VarDecl(id, type, expr);
     }
 
-    private Stmt statement() {
+    private Stmt funcDecl() {
+        consume(TokenType.FUNCTION);
+        Token id = peek();
+        consume(TokenType.IDENTIFIER);
+        consume(TokenType.LEFT_PAREN);
+        // Has params
+        List<Stmt> params = null;
+        if (peek().type.equals(TokenType.IDENTIFIER)) {
+            params = parameters();
+        }
+        consume(TokenType.RIGHT_PAREN);
+        Token type = null;
+        if (peek().type.equals(TokenType.TYPE_DEF)) {
+            consume(TokenType.TYPE_DEF);
+            type = peek();
+            consumeTypes();
+        }
+        Stmt body = blockStatement();
+        return new FuncDecl(id, params, type, body);
+    }
 
+    private List<Stmt> parameters() {
+        List<Stmt> params = new ArrayList<>();
+        do {
+            Token id = peek();
+            consume(TokenType.IDENTIFIER);
+            consume(TokenType.TYPE_DEF);
+            Token type = peek();
+            consumeTypes();
+            params.add(new ParamStmt(id, type));
+        } while (consumeIf(TokenType.COMMA));
+        return params;
+    }
+
+    private Stmt statement() {
         switch (peek().type) {
             case TokenType.IF:
                 return ifStatement();
@@ -116,6 +169,8 @@ public class Parser {
                 return whileStatement();
             case TokenType.LEFT_BRACE:
                 return blockStatement();
+            case TokenType.RETURN:
+                return returnStatement();
             default:
                 return expressionStatement();
         }
@@ -220,7 +275,28 @@ public class Parser {
     }
 
     private Expr call() {
-        return primary();
+        if (peekNext().type.equals(TokenType.LEFT_PAREN)) {
+            Token id = peek();
+            consume(TokenType.IDENTIFIER);
+            consume(TokenType.LEFT_PAREN);
+            List<Expr> args = null;
+            if (!peek().type.equals(TokenType.RIGHT_PAREN)){
+                args = arguments();
+            }
+            consume(TokenType.RIGHT_PAREN);
+            return new CallExpr(id, args);
+        } else {
+            return primary();
+        }
+    }
+
+    private List<Expr> arguments() {
+        List<Expr> args = new ArrayList<Expr>();
+        do {
+            Expr e = expression();
+            args.add(e);
+        } while (consumeIf(TokenType.COMMA));
+        return args;
     }
 
     private Expr primary() {
@@ -256,10 +332,14 @@ public class Parser {
         List<Stmt> blockStatements = new ArrayList<>();
         consume(TokenType.LEFT_BRACE);
         while (!peek().type.equals(TokenType.RIGHT_BRACE)) {
-            blockStatements.add(decl());
+            try {
+                blockStatements.add(decl());
+            } catch (ParseException e) {
+                parseErrors.add(e);
+                synchronize();
+            }
         }
         consume(TokenType.RIGHT_BRACE);
-
         return new BlockStmt(blockStatements);
     }
 
@@ -286,6 +366,10 @@ public class Parser {
         consume(TokenType.LEFT_PAREN);
         Expr expr = expression();
         consume(TokenType.RIGHT_PAREN);
+
+        if (peek().type.equals(TokenType.ELSE) || peek().type.equals(TokenType.EOF))
+            throw new ParseException("Expected then branch");   
+        
         Stmt thenBranch = statement();
         Stmt elseBranch = null;
         if (peek().type.equals(TokenType.ELSE)) {
@@ -296,14 +380,35 @@ public class Parser {
         return new IfStmt(expr, thenBranch, elseBranch);
     }
 
-    private boolean consume(TokenType t) throws RuntimeException {
-        if (t.equals(tokens.get(current).type)) {
+    private Stmt returnStatement() {
+        consume(TokenType.RETURN);
+        Expr expr = null;
+        if (!peek().type.equals(TokenType.SEMICOLON)) {
+            expr = expression();
+        }
+        consume(TokenType.SEMICOLON);
+        return new ReturnStmt(expr);
+    }
+
+    private void consume(TokenType t) throws RuntimeException {
+        Token currentToken = tokens.get(current);
+        if (t.equals(currentToken.type)) {
             current++;
-            return true;
+            return;
         }
         //Temporary solution
-        throw new RuntimeException(
-                "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString());
+        throw new ParseException(
+                "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString() + " on line: " + currentToken.line);
+    }
+
+    private boolean consumeIf(TokenType t) {
+        Token currentToken = tokens.get(current);
+        if (t.equals(currentToken.type)) {
+            current++;
+            return true;
+        } else {
+            return false;
+        }
     }
 
     private boolean consumeTypes() {
@@ -321,7 +426,7 @@ public class Parser {
         }
 
         //Temporary solution
-        throw new RuntimeException(
+        throw new ParseException(
                 "Unrecognized token, expected TYPE" + " got: " + tokens.get(current).type.toString());
     }
 
@@ -343,30 +448,31 @@ public class Parser {
             return true;
         }
         //Temporary solution
-        throw new RuntimeException(
+        throw new ParseException(
                 "Unrecognized token, expected OPERATOR " + "got: " + tokens.get(current).type.toString());
     }
 
     private boolean consumeLiterals() {
-        if (tokens.get(current).type.equals(TokenType.STRING)) {
+        Token currentToken = tokens.get(current);
+        if (currentToken.type.equals(TokenType.STRING)) {
             current++;
             return true;
         }
-        if (tokens.get(current).type.equals(TokenType.NUMBER)) {
+        if (currentToken.type.equals(TokenType.NUMBER)) {
             current++;
             return true;
         }
-        if (tokens.get(current).type.equals(TokenType.TRUE)) {
+        if (currentToken.type.equals(TokenType.TRUE)) {
             current++;
             return true;
         }
-        if (tokens.get(current).type.equals(TokenType.FALSE)) {
+        if (currentToken.type.equals(TokenType.FALSE)) {
             current++;
             return true;
         }
         //Temporary solution
-        throw new RuntimeException(
-                "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString());
+        throw new ParseException(
+                "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString() + " on line: " + currentToken.line);
     }
 
     private Token peek() {
@@ -381,4 +487,9 @@ public class Parser {
         return current >= tokens.size() - 1;
     }
 
+}
+class ParseException extends RuntimeException {
+    public ParseException(String message) {
+        super(message);
+    }
 }
