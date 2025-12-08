@@ -1,0 +1,5 @@
+Scope analysis:
+New empty with no outer scope in call
+
+type analysis:
+check args in call with function args.

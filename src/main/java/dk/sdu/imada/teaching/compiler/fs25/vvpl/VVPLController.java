@@ -6,6 +6,7 @@ public class VVPLController {
     public List<String> execute(String source) {
         // scan -> tokens
         // parse (tokens) -> statements
+        //Function visitor -> 
         // scope anal (statements)
         // type anal (statements)
         // interpret (statements) -> sstringssss

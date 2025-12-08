@@ -74,7 +74,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     String out = "";
     out = addLine(out, "BlockStmt");
     indent++;
-    for (Stmt stmt : blockStmt.list) {
+    for (Stmt stmt : blockStmt.stmts) {
       out = out.concat(stmt.accept(this));
     }
     indent--;

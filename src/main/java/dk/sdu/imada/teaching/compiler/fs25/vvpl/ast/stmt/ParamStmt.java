@@ -5,8 +5,8 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class ParamStmt extends Stmt {
-    private Token identifier;
-    private Token type;
+    public final Token identifier;
+    public final Token type;
 
     public ParamStmt(Token identifier, Token type) {
         this.identifier = identifier;

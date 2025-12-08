@@ -36,11 +36,11 @@ public class SymbolTable<T> {
         }
     }
 
-    public T getValue(String symbol) {
+    public T get(String symbol) {
         if (symbols.containsKey(symbol)) {
             return symbols.get(symbol);
         } else if (outer != null) {
-            return outer.getValue(symbol);
+            return outer.get(symbol);
         } else {
             throw new SymbolTableException(symbol + " does not exist");
         }

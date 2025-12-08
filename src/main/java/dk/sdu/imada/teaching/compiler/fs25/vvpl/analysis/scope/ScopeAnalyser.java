@@ -74,6 +74,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     @Override
     public Void visit(ReturnStmt returnStmt) {
+        // TODO: add line number to error
         if (!isInFunction)
             throw new ScopeException("return statement defined outside of function");
 
@@ -123,11 +124,11 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
                 currentScope.create(symbol, varDecl.ID);
             } catch (RuntimeException e) {
                 //Fix this catch
-                Token foundSymbol = currentScope.getValue(symbol);
+                Token foundSymbol = currentScope.get(symbol);
                 throw new ScopeException(symbol + " already declared in scope on line: " + foundSymbol.line + "(" + varDecl.ID.line + ")");
             }
         } else if (currentScope.contains(symbol)) {
-            Token foundSymbol = currentScope.getValue(symbol);
+            Token foundSymbol = currentScope.get(symbol);
             throw new ScopeException(symbol + " already declared in scope on line: " + foundSymbol.line + "(" + varDecl.ID.line + ")");
         } else {
             currentScope.create(symbol, varDecl.ID);
@@ -142,6 +143,8 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     @Override
     public Void visit(FuncDecl funcDecl) {
+        // TODO: create new scope here
+        // TODO: add parameters to scope
         if (currentScope.outer != null)
             throw new ScopeException("function declaration inside non-global scope (" + funcDecl.identifier.line + ")");
         isInFunction = true;
