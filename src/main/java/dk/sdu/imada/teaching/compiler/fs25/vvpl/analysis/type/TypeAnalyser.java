@@ -1,5 +1,6 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,8 +34,11 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     private SymbolTable<VVPLType> currentEnvironment = new SymbolTable<>();
     private SymbolTable<VVPLType> functionTypes = new SymbolTable<>();
+    private SymbolTable<List<VVPLType>> argumentsTable;
 
     VVPLType currentExpectedReturnType = null;
+
+    private List<String> typeErrors = new ArrayList<>();
 
     private static Map<TokenType, VVPLType> typeConverter;
     static {
@@ -53,8 +57,9 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         typeConverter.put(null, VVPLType.VOID);
     }
 
-    public TypeAnalyser(List<Stmt> program) {
+    public TypeAnalyser(List<Stmt> program, SymbolTable<List<VVPLType>> argumentsTable) {
         this.program = program;
+        this.argumentsTable = argumentsTable;
     }
 
     public List<String> analyse() {
@@ -65,6 +70,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
                 // Do some work
             }
         }
+        return typeErrors;
     }
 
     public void analyse(Stmt stmt) {
@@ -199,6 +205,18 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     @Override
     public VVPLType visit(CallExpr callExpr) {
         VVPLType returnType = functionTypes.get(callExpr.id.lexeme);
+        List<VVPLType> argumentTypes = new ArrayList<>();
+        for (Expr arg : callExpr.args) {
+            argumentTypes.add(analyse(arg));
+        }
+        // lav 2 strenge, som et tuples for input arguments og expected respektivt.
+        for (int i = 0; i < argumentTypes.size(); i++) {
+            if (argumentTypes.get(i) != argumentsTable.get(callExpr.id.lexeme).get(i))
+                throw new TypeException("Function " + callExpr.id.lexeme + " expects the parameter types " + "");
+
+        }
+
+        return returnType;
 
     }
 

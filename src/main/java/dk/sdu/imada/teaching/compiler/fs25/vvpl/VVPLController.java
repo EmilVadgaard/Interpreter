@@ -22,7 +22,7 @@ public class VVPLController {
         FunctionVisitor functionScanner = new FunctionVisitor(program);
 
         ScopeAnalyser scopeAnalyser = new ScopeAnalyser(program, functionScanner.getExistTable(), functionScanner.getArgumentsTable()); // Bør få noget fra function visitor
-        TypeAnalyser typeAnalyser = new TypeAnalyser(program); //Bør få noget fra function visitor
+        TypeAnalyser typeAnalyser = new TypeAnalyser(program, functionScanner.getArgumentsTable()); //Bør få noget fra function visitor
         return null;
         } catch (Exception e) {
             //Do stuff
