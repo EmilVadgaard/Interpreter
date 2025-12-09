@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.VVPLType;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.AssignExpr;
@@ -29,15 +30,21 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     SymbolTable<Token> currentScope = new SymbolTable<>();
+    SymbolTable<Boolean> existsTable;
+    SymbolTable<List<VVPLType>> argumentTable;
     boolean isReturnSeen = false;
+    int lastReturnSeen = -1;
     boolean isInFunction = false;
 
     List<Stmt> program;
 
     List<String> scopeErrors = new ArrayList<>();
 
-    public ScopeAnalyser(List<Stmt> program) {
+    public ScopeAnalyser(List<Stmt> program, SymbolTable<Boolean> existsTable,
+            SymbolTable<List<VVPLType>> argumentTable) {
         this.program = program;
+        this.existsTable = existsTable;
+        this.argumentTable = argumentTable;
     }
 
     public List<String> analyse() {
@@ -52,6 +59,9 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     }
 
     public void analyse(Stmt stmt) {
+        if (isReturnSeen)
+            throw new ScopeException(
+                    "Unreachable code. Return already seen in current branch on line " + lastReturnSeen);
         stmt.accept(this);
     }
 
@@ -63,20 +73,20 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     public Void visit(BlockStmt blockStmt) {
         SymbolTable<Token> oldScope = currentScope;
         currentScope = new SymbolTable<Token>(oldScope);
-        isReturnSeen = false;
         for (Stmt stmt : blockStmt.stmts) {
             analyse(stmt);
         }
         currentScope = oldScope;
+        isReturnSeen = false;
 
         return null;
     }
 
     @Override
     public Void visit(ReturnStmt returnStmt) {
-        // TODO: add line number to error
+        lastReturnSeen = returnStmt.line;
         if (!isInFunction)
-            throw new ScopeException("return statement defined outside of function");
+            throw new ScopeException("return statement exists outside of function (line " + returnStmt.line + ")");
 
         isReturnSeen = true;
         if (returnStmt.expr != null)
@@ -91,7 +101,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
         analyse(ifStmt.thenBranch);
         if (ifStmt.elseBranch != null)
             analyse(ifStmt.elseBranch);
-        
+
         return null;
     }
 
@@ -123,13 +133,15 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
             try {
                 currentScope.create(symbol, varDecl.ID);
             } catch (RuntimeException e) {
-                //Fix this catch
+                // Fix this catch
                 Token foundSymbol = currentScope.get(symbol);
-                throw new ScopeException(symbol + " already declared in scope on line: " + foundSymbol.line + "(" + varDecl.ID.line + ")");
+                throw new ScopeException(symbol + " already declared in scope on line: " + foundSymbol.line + "("
+                        + varDecl.ID.line + ")");
             }
         } else if (currentScope.contains(symbol)) {
             Token foundSymbol = currentScope.get(symbol);
-            throw new ScopeException(symbol + " already declared in scope on line: " + foundSymbol.line + "(" + varDecl.ID.line + ")");
+            throw new ScopeException(
+                    symbol + " already declared in scope on line: " + foundSymbol.line + "(" + varDecl.ID.line + ")");
         } else {
             currentScope.create(symbol, varDecl.ID);
         }
@@ -137,25 +149,30 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
         if (varDecl.expr != null) {
             analyse(varDecl.expr);
         }
-        
+
         return null;
     }
 
     @Override
     public Void visit(FuncDecl funcDecl) {
-        // TODO: create new scope here
-        // TODO: add parameters to scope
-        if (currentScope.outer != null)
+        if (isInFunction || currentScope.outer != null)
             throw new ScopeException("function declaration inside non-global scope (" + funcDecl.identifier.line + ")");
+        SymbolTable<Token> oldScope = currentScope;
+        currentScope = new SymbolTable<>();
+        for (Stmt param : funcDecl.parameters) {
+            analyse(param);
+        }
         isInFunction = true;
         analyse(funcDecl.body);
         isInFunction = false;
+        currentScope = oldScope;
 
         return null;
     }
 
     @Override
     public Void visit(ParamStmt paramStmt) {
+        currentScope.create(paramStmt.identifier.lexeme, paramStmt.type);
         return null;
     }
 
@@ -181,8 +198,8 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     public Void visit(AssignExpr assign) {
         String symbol = assign.ID.lexeme;
         if (!currentScope.contains(symbol))
-            throw new ScopeException(symbol + " not declared in scope (" + assign.ID.line + ")");
-        
+            throw new ScopeException(symbol + " not declared in scope (line " + assign.ID.line + ")");
+
         analyse(assign.expr);
         return null;
     }
@@ -200,16 +217,19 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     @Override
     public Void visit(CallExpr callExpr) {
+        if (!existsTable.contains(callExpr.id.lexeme)) {
+            throw new ScopeException(
+                    "Function " + callExpr.id.lexeme + " is not declared (line " + callExpr.id.line + ")");
+        }
+        int functionArgAmount = argumentTable.get(callExpr.id.lexeme).size();
+        if (callExpr.args.size() != functionArgAmount) {
+            throw new ScopeException("Function " + callExpr.id.lexeme + " requires " + functionArgAmount
+                    + " arguments, but " + callExpr.args.size() + " were provided (line " + callExpr.id.line + ")");
+        }
         for (Expr expr : callExpr.args) {
             analyse(expr);
         }
         return null;
     }
 
-}
-
-class ScopeException extends RuntimeException {
-    public ScopeException(String message) {
-        super(message);
-    }
 }

@@ -1,5 +1,29 @@
 Scope analysis:
-New empty with no outer scope in call
+ - ensure that a declared variable is also initialized with a value (no default values) MAYBE
+ - variables cannot be accessed from scopes outside where they have been defined. yes
+ - variables cannot be redefined in a nested scope; i.e., a variable cannot shadow
+   a variable from an outer scope unless defined for the first time in a
+   function or as a parameter. yes
+ - can only be re-defined inside a function; yes
+ - functions can only access local variables and the parameter values (call
+   by value, not by reference); they cannot access any variable outside the
+   function. 
+   Thus, variable names which have been declared outside a function are
+   shadowed and can be reused inside a function. yes
+ - ensure that only known function names are called, e.g., true() is wrong
+   even though it is syntactically correct. yes
+ - if statements? Sandra siger det er for komplekst, og vi skal glemme det. måske er det gjort
+ - check that the function parameters have the same amount as the declared amount of parameters. yes
 
 type analysis:
-check args in call with function args.
+ - check args in call with function args.
+ - Vi kan ikke være sikker på hvad en return returnere hvis vi cast'er
+ - arithmetic operations (add, subtract, ..) and numerical comparisons
+   (LESS, ...) can only be performed between numbers,
+ - logical operators (AND, OR, NOT) can be applied only to Booleans, and
+ - only Strings can be written to the console.
+
+Det jeg har lavet mens jeg ventede.
+ - Noter
+ - læst
+ - VVPLController en smule

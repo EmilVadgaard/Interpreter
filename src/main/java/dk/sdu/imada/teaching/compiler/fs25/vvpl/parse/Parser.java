@@ -381,13 +381,14 @@ public class Parser {
     }
 
     private Stmt returnStatement() {
+        int line = peek().line;
         consume(TokenType.RETURN);
         Expr expr = null;
         if (!peek().type.equals(TokenType.SEMICOLON)) {
             expr = expression();
         }
         consume(TokenType.SEMICOLON);
-        return new ReturnStmt(expr);
+        return new ReturnStmt(expr, line);
     }
 
     private void consume(TokenType t) throws RuntimeException {

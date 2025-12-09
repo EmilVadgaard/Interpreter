@@ -18,6 +18,7 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.WhileStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.TokenType;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.scope.ScopeException;
 
 public class FunctionVisitor implements StmtVisitor<VVPLType> {
     private List<Stmt> program;
@@ -77,7 +78,11 @@ public class FunctionVisitor implements StmtVisitor<VVPLType> {
 
     @Override
     public VVPLType visit(FuncDecl funcDecl) {
-        existTable.create(funcDecl.identifier.lexeme, true);
+        try {
+            existTable.create(funcDecl.identifier.lexeme, true);
+        } catch (Exception e) {
+            throw new ScopeException("Function with name " + funcDecl.identifier.lexeme + " already declared (" + funcDecl.identifier.line + ")");
+        }
         functionBodyTable.create(funcDecl.identifier.lexeme, funcDecl.body);
         // Set return type
         typeTable.create(funcDecl.identifier.lexeme);
