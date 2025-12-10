@@ -124,6 +124,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     @Override
     public Void visit(VarDecl varDecl) {
+        //TODO: Skal initialiseres
         String symbol = varDecl.identifier.lexeme;
         if (isInFunction) {
             try {
