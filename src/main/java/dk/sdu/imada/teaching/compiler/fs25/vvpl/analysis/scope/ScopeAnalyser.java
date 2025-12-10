@@ -141,9 +141,10 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
             currentScope.create(symbol, varDecl.identifier);
         }
 
-        if (varDecl.initializer != null) {
-            analyse(varDecl.initializer);
+        if (varDecl.initializer == null) {
+            error(symbol + " needs to be initialized", lastReturnSeen);
         }
+        analyse(varDecl.initializer);
 
         return null;
     }

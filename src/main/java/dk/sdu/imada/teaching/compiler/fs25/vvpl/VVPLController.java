@@ -6,6 +6,7 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions.FunctionVisit
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.scope.ScopeAnalyser;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.TypeAnalyser;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.interpret.Interpreter;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.parse.Parser;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Scanner;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
@@ -13,24 +14,28 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 public class VVPLController {
     public List<String> execute(String source) {
         try {
-        Scanner scanner = new Scanner(source);
-        List<Token> tokens = scanner.scanTokens();
+            Scanner scanner = new Scanner(source);
+            List<Token> tokens = scanner.scanTokens();
 
-        Parser parser = new Parser(tokens);
-        List<Stmt> program = parser.parse();
+            Parser parser = new Parser(tokens);
+            List<Stmt> program = parser.parse();
 
-        FunctionVisitor functionScanner = new FunctionVisitor(program);
+            FunctionVisitor functionScanner = new FunctionVisitor(program);
 
-        ScopeAnalyser scopeAnalyser = new ScopeAnalyser(program, functionScanner.getExistTable(), functionScanner.getArgumentsTable()); // Bør få noget fra function visitor
-        TypeAnalyser typeAnalyser = new TypeAnalyser(program, functionScanner.getArgumentsTable()); //Bør få noget fra function visitor
-        return null;
+            ScopeAnalyser scopeAnalyser = new ScopeAnalyser(program, functionScanner.getExistTable(),
+                    functionScanner.getArgumentsTable());
+            TypeAnalyser typeAnalyser = new TypeAnalyser(program, functionScanner.getArgumentsTable());
+
+            Interpreter interpreter = new Interpreter(program, functionScanner.getFunctionBodyTable());
+            List<String> output = interpreter.interpret();
+            
+            return output;
         } catch (Exception e) {
-            //Do stuff
+            // Do stuff
             System.err.println();
             return null;
         }
 
     }
-
 
 }

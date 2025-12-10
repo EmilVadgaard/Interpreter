@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions.Function;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.VVPLType;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
@@ -32,20 +33,27 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.TokenType.*;
 public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
 
     private SymbolTable<Object> currentEnvironment = new SymbolTable<Object>();
-    private SymbolTable<Stmt> functionBodyTable;
+    private SymbolTable<Function> functionBodyTable;
+
+    Object returnValue = null;
 
     private List<Stmt> program;
 
     private List<String> output = new ArrayList<>();
 
-    public Interpreter(List<Stmt> program, SymbolTable<Stmt> functionBodyTable) {
+    public Interpreter(List<Stmt> program, SymbolTable<Function> functionBodyTable) {
         this.program = program;
         this.functionBodyTable = functionBodyTable;
     }
 
     public List<String> interpret() {
         for (Stmt stmt : program) {
-            evaluate(stmt);
+            try {
+                evaluate(stmt);
+            } catch (InterpretationError e) {
+                output.add(e.getMessage());
+                return output;
+            }
         }
         return output;
     }
@@ -111,18 +119,8 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
 
     @Override
     public Object visit(LiteralExpr literal) {
-        // if cast
-        // else
         Object value = literal.value.literal;
-        if (literal.castType != null) {
-            try {
-                return cast(literal.castType.type, value, literal.value.line);
-            } catch (InterpretationError e) {
-                throw new InterpretationError(e.getMessage(), literal.value.line);
-            }
-        } else {
-            return value;
-        }
+        return cast(literal.castType.type, value, literal.value.line);  // If castType is not set, cast() catches it in default case
     }
 
     @Override
@@ -134,17 +132,14 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
 
     @Override
     public Object visit(VariableExpr variable) {
-        // if cast
-        // else
-        return currentEnvironment.get(variable.identifier.lexeme);
+        Object value = currentEnvironment.get(variable.identifier.lexeme);
+        return cast(variable.castType.type, value, variable.castType.line); // If castType is not set, cast() catches it in default case
     }
 
     @Override
     public Object visit(GroupingExpr groupingExpr) {
-        // if cast
-        // else
         Object expr = execute(groupingExpr.innerExpr);
-        return cast(groupingExpr.castType.type, expr, groupingExpr.)
+        return cast(groupingExpr.castType.type, expr, groupingExpr.castType.line);  // If castType is not set, cast() catches it in default case
     }
 
     private Object cast(TokenType type, Object value, int line) {
@@ -171,62 +166,92 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
 
     @Override
     public Object visit(CallExpr callExpr) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        SymbolTable<Object> oldTable = currentEnvironment;
+        Function func = functionBodyTable.get(callExpr.identifier.lexeme);
+        currentEnvironment = new SymbolTable<>();
+        for (int i = 0; i < func.argumentNames.size(); i++) {
+            currentEnvironment.create(func.argumentNames.get(i), execute(callExpr.args.get(i)));
+        }
+        returnValue = null;
+        evaluate(func.body);
+        currentEnvironment = oldTable;
+        return returnValue;
     }
 
     @Override
     public Void visit(BlockStmt blockStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        currentEnvironment = new SymbolTable<Object>(currentEnvironment);
+        for (Stmt stmt : blockStmt.stmts) {
+            try {
+                evaluate(stmt);
+            } catch (ReturnException v) {
+                returnValue = v.value;
+            }
+        }
+        currentEnvironment = currentEnvironment.outer;
+        return null;
     }
 
     @Override
     public Void visit(ReturnStmt returnStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        if (returnStmt.expr == null)
+            throw new ReturnException(null);
+        else
+            throw new ReturnException(execute(returnStmt.expr));
     }
 
     @Override
     public Void visit(IfStmt ifStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        Boolean condition = (Boolean) execute(ifStmt.condition);
+        if (condition) {    // if no worky, java weird
+            evaluate(ifStmt.thenBranch);
+        } else if (ifStmt.elseBranch != null){
+            evaluate(ifStmt.elseBranch);
+        }
+        return null;
     }
 
     @Override
     public Void visit(PrintStmt printStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        output.add(execute(printStmt.expr).toString());
+        return null;
     }
 
     @Override
     public Void visit(WhileStmt whileStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        while ((Boolean) execute(whileStmt.condition)) {
+            evaluate(whileStmt.body);
+        }
+        return null;
     }
 
     @Override
     public Void visit(ExprStmt exprStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        execute(exprStmt.expr);
+        return null;
     }
 
     @Override
     public Void visit(VarDecl varDecl) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        currentEnvironment.create(varDecl.identifier.lexeme, execute(varDecl.initializer));
+        return null;
     }
 
     @Override
     public Void visit(FuncDecl funcDecl) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        return null;
     }
 
     @Override
     public Void visit(ParamStmt paramStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        return null;
+    }
+
+    private class ReturnException extends RuntimeException {
+        Object value;
+        ReturnException(Object value) {
+            this.value = value;
+        }
     }
     
 }
@@ -241,3 +266,4 @@ class InterpretationError extends RuntimeException {
         return this.line;
     }
 }
+

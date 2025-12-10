@@ -112,7 +112,7 @@ public class FunctionVisitor implements StmtVisitor<Void> {
         }
 
         // Set params
-        functionBodyTable.create(funcDecl.identifier.lexeme, new Function(funcDecl.body, new SymbolTable<Object>()));
+        functionBodyTable.create(funcDecl.identifier.lexeme, new Function(funcDecl.body, new LinkedList<String>()));
         argumentsTable.create(funcDecl.identifier.lexeme, new ArrayList<VVPLType>());
         for (Stmt param : funcDecl.parameters) {
             param.accept(this);
@@ -136,7 +136,7 @@ public class FunctionVisitor implements StmtVisitor<Void> {
         }
 
         argumentsTable.get(currentFunction).add(paramType);
-        functionBodyTable.get(currentFunction).arguments.create(paramStmt.identifier.lexeme);
+        functionBodyTable.get(currentFunction).argumentNames.add(paramStmt.identifier.lexeme);
         return null;
     }
 
