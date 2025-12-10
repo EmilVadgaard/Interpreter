@@ -20,20 +20,28 @@ public class VVPLController {
             Parser parser = new Parser(tokens);
             List<Stmt> program = parser.parse();
 
+            List<String> output;
+
             FunctionVisitor functionScanner = new FunctionVisitor(program);
 
             ScopeAnalyser scopeAnalyser = new ScopeAnalyser(program, functionScanner.getExistTable(),
                     functionScanner.getArgumentsTable());
+            output = scopeAnalyser.analyse();
+            if (!output.isEmpty())
+                return output;
+
             TypeAnalyser typeAnalyser = new TypeAnalyser(program, functionScanner.getArgumentsTable());
+            output = typeAnalyser.analyse();
+            if (!output.isEmpty())
+                return output;
 
             Interpreter interpreter = new Interpreter(program, functionScanner.getFunctionBodyTable());
-            List<String> output = interpreter.interpret();
+            output = interpreter.interpret();
             
             return output;
-        } catch (Exception e) {
+        } catch (VVPLException e) {
             // Do stuff
-            System.err.println();
-            return null;
+            return e.getErrors();
         }
 
     }

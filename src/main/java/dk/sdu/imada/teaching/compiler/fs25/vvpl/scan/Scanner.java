@@ -8,6 +8,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.VVPLException;
+
 /**
  * @author Victor Gøth Ellefsen, Emil Vadgaard Nielsen
  * @version CompilerConstruction FT 2025
@@ -59,6 +62,8 @@ public class Scanner {
 
 	}
 
+    List<String> scanErrors = new LinkedList<>();
+
     private final String inputString;
     private final List<Token> tokens =  new LinkedList<>();
     // Scanning state
@@ -76,7 +81,10 @@ public class Scanner {
 			scanToken();
 		}
 		tokens.add(new Token(TokenType.EOF, "", null, line));
-        
+
+        if (!scanErrors.isEmpty())
+            throw new VVPLException(scanErrors, ErrorTypeStrings.SCAN_ERROR);
+
         return tokens;
     }
 
@@ -124,11 +132,11 @@ public class Scanner {
                     number(false);
                 } else if (c == '.') {
                     number(true);
-                }
-                if (Character.isLetter(c) || c == '_'){
+                } else if (Character.isLetter(c) || c == '_'){
                     identifier();
+                } else {
+                    error("Unexpected character '" + c + "'", line);
                 }
-                //Error, you gave unexpected char
         }
     }
 
@@ -179,12 +187,12 @@ public class Scanner {
                 newlineOccoured = true;
                 line++;
             } else if(peek() == '\n' && newlineOccoured) {
-                //error
+                error("String spans more than two lines", startLine);
+                break;
             }
             
         }
 
-        //Maybe make better
         tokens.add(new Token(TokenType.STRING, 
                     inputString.substring(start, current), 
                     inputString.substring(start+1, current-1),
@@ -221,4 +229,9 @@ public class Scanner {
     private boolean isAtEnd() {
         return current >= inputString.length();
     }
+
+    private void error(String message, int line) {
+        scanErrors.add("line " + line + ": " + message);
+    }
 }
+

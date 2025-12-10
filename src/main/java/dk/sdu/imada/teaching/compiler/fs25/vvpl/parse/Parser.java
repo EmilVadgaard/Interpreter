@@ -1,9 +1,11 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.parse;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.VVPLException;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.expr.AssignExpr;
@@ -36,7 +38,7 @@ public class Parser {
 
     private List<Stmt> statements;
 
-    private List<ParseException> parseErrors = new ArrayList<>();
+    private List<String> parseErrors = new LinkedList<>();
 
     private int current = 0;
 
@@ -52,7 +54,7 @@ public class Parser {
             try {
                 statements.add(decl());
             } catch (ParseException e) {
-                parseErrors.add(e);
+                parseErrors.add("line " + e.line + e.getMessage());
                 synchronize();
             }
         }
@@ -60,11 +62,7 @@ public class Parser {
         consume(TokenType.EOF);
 
         if (!parseErrors.isEmpty()) {
-            StringBuilder parseErrorMessages = new StringBuilder();
-            for (ParseException e : parseErrors) {
-                parseErrorMessages.append(e.getLocalizedMessage());
-            }
-            throw new ParseException(ErrorTypeStrings.PARSE_ERROR.toString() + parseErrorMessages.toString());
+            throw new VVPLException(parseErrors, ErrorTypeStrings.PARSE_ERROR);
         } else {
             return statements;
         }
@@ -95,6 +93,8 @@ public class Parser {
                 case TokenType.SEMICOLON:
                     current++;
                     syncPointFound = true;
+                    break;
+                default:
                     break;
             }
             if (!syncPointFound)
@@ -237,7 +237,7 @@ public class Parser {
         Token op = null;
         Expr right = null;
         while (peek().type.equals(TokenType.GREATER)
-                || peek().type.equals(TokenType.GREATER)
+                || peek().type.equals(TokenType.GREATER_EQUAL)
                 || peek().type.equals(TokenType.LESS)
                 || peek().type.equals(TokenType.LESS_EQUAL)) {
             op = peek();
@@ -340,7 +340,7 @@ public class Parser {
             try {
                 blockStatements.add(decl());
             } catch (ParseException e) {
-                parseErrors.add(e);
+                parseErrors.add("line " + e.line + e.getMessage());
                 synchronize();
             }
         }
@@ -376,7 +376,7 @@ public class Parser {
         consume(TokenType.RIGHT_PAREN);
 
         if (peek().type.equals(TokenType.ELSE) || peek().type.equals(TokenType.EOF))
-            throw new ParseException("Expected then branch");   
+            throw new ParseException("Expected then branch", line);   
         
         Stmt thenBranch = statement();
         Stmt elseBranch = null;
@@ -407,7 +407,7 @@ public class Parser {
         }
         //Temporary solution
         throw new ParseException(
-                "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString() + " on line: " + currentToken.line);
+                "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString(), currentToken.line);
     }
 
     private boolean consumeIf(TokenType t) {
@@ -436,7 +436,7 @@ public class Parser {
 
         //Temporary solution
         throw new ParseException(
-                "Unrecognized token, expected TYPE" + " got: " + tokens.get(current).type.toString());
+                "Unrecognized token, expected TYPE" + " got: " + tokens.get(current).type.toString(), tokens.get(current).line);
     }
 
     private boolean consumeOperators() {
@@ -458,7 +458,7 @@ public class Parser {
         }
         //Temporary solution
         throw new ParseException(
-                "Unrecognized token, expected OPERATOR " + "got: " + tokens.get(current).type.toString());
+                "Unrecognized token, expected OPERATOR " + "got: " + tokens.get(current).type.toString(), tokens.get(current).line);
     }
 
     private boolean consumeLiterals() {
@@ -481,7 +481,7 @@ public class Parser {
         }
         //Temporary solution
         throw new ParseException(
-                "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString() + " on line: " + currentToken.line);
+                "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString(), currentToken.line);
     }
 
     private Token peek() {
@@ -498,7 +498,9 @@ public class Parser {
 
 }
 class ParseException extends RuntimeException {
-    public ParseException(String message) {
+    int line;
+    public ParseException(String message, int line) {
         super(message);
+        this.line = line;
     }
 }
