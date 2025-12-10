@@ -6,12 +6,12 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class VariableExpr extends Expr {
     public final Token castType;
-    public final Token value;
+    public final Token identifier;
 
 
     public VariableExpr(Token value, Token castType) {
         this.castType = castType;
-        this.value = value;
+        this.identifier = value;
     }
 
     

@@ -6,11 +6,11 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class LiteralExpr extends Expr {
     public final Token castType;
-    public final Token literal;
+    public final Token value;
 
     public LiteralExpr(Token literal, Token castType) {
         this.castType = castType;
-        this.literal = literal;
+        this.value = literal;
     }
 
     public <T> T accept(ExprVisitor<T> visitor) {

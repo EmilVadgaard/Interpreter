@@ -5,11 +5,11 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class AssignExpr extends Expr {
-    public final Token ID;
+    public final Token identifier;
     public final Expr expr;
 
     public AssignExpr(Token iD, Expr expr) {
-        ID = iD;
+        identifier = iD;
         this.expr = expr;
     }
 

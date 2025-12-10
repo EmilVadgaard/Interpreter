@@ -13,7 +13,8 @@ public class FuncDecl extends Stmt {
     public final Token type;
     public final Stmt body;
 
-    public FuncDecl(Token identifier, List<Stmt> parameters, Token type, Stmt body) {
+    public FuncDecl(Token identifier, List<Stmt> parameters, Token type, Stmt body, int line) {
+        super(line);
         this.identifier = identifier;
         this.parameters = parameters;
         this.type = type;

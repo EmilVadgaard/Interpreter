@@ -1,8 +1,11 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions.Function;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.VVPLType;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
@@ -20,12 +23,16 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.TokenType;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.scope.ScopeException;
 
-public class FunctionVisitor implements StmtVisitor<VVPLType> {
+public class FunctionVisitor implements StmtVisitor<Void> {
     private List<Stmt> program;
     private SymbolTable<Boolean> existTable = new SymbolTable<>();
     private SymbolTable<VVPLType> typeTable = new SymbolTable<>();
     private SymbolTable<List<VVPLType>> argumentsTable = new SymbolTable<>();
-    private SymbolTable<Stmt> functionBodyTable = new SymbolTable<>();
+    private SymbolTable<Function> functionBodyTable = new SymbolTable<>();
+
+    private List<String> scopeErrors = new LinkedList<>();
+
+    String currentFunction = null;
 
     public FunctionVisitor(List<Stmt> program) {
         this.program = program;
@@ -33,57 +40,56 @@ public class FunctionVisitor implements StmtVisitor<VVPLType> {
 
     public void visitFunctions() {
         for (Stmt stmt : program) {
-            try {
-                stmt.accept(this);
-            } catch (Exception e) {
-                // Something happened
-            }
+            stmt.accept(this);
         }
+        if (!scopeErrors.isEmpty())
+            throw new ScopeException("SCOPE_ERROR", scopeErrors);
     }
 
     @Override
-    public VVPLType visit(BlockStmt blockStmt) {
+    public Void visit(BlockStmt blockStmt) {
         return null;
     }
 
     @Override
-    public VVPLType visit(ReturnStmt returnStmt) {
+    public Void visit(ReturnStmt returnStmt) {
         return null;
     }
 
     @Override
-    public VVPLType visit(IfStmt ifStmt) {
+    public Void visit(IfStmt ifStmt) {
         return null;
     }
 
     @Override
-    public VVPLType visit(PrintStmt printStmt) {
+    public Void visit(PrintStmt printStmt) {
         return null;
     }
 
     @Override
-    public VVPLType visit(WhileStmt whileStmt) {
+    public Void visit(WhileStmt whileStmt) {
         return null;
     }
 
     @Override
-    public VVPLType visit(ExprStmt exprStmt) {
+    public Void visit(ExprStmt exprStmt) {
         return null;
     }
 
     @Override
-    public VVPLType visit(VarDecl varDecl) {
+    public Void visit(VarDecl varDecl) {
         return null;
     }
 
     @Override
-    public VVPLType visit(FuncDecl funcDecl) {
+    public Void visit(FuncDecl funcDecl) {
+        currentFunction = funcDecl.identifier.lexeme;
         try {
             existTable.create(funcDecl.identifier.lexeme, true);
         } catch (Exception e) {
-            throw new ScopeException("Function with name " + funcDecl.identifier.lexeme + " already declared (" + funcDecl.identifier.line + ")");
+            scopeError("Function with name " + funcDecl.identifier.lexeme + " already declared", funcDecl.identifier.line);
         }
-        functionBodyTable.create(funcDecl.identifier.lexeme, funcDecl.body);
+        
         // Set return type
         typeTable.create(funcDecl.identifier.lexeme);
         switch (funcDecl.type.type) {
@@ -105,28 +111,33 @@ public class FunctionVisitor implements StmtVisitor<VVPLType> {
                 break;
         }
 
-        // Set param types
-        
+        // Set params
+        functionBodyTable.create(funcDecl.identifier.lexeme, new Function(funcDecl.body, new SymbolTable<Object>()));
         argumentsTable.create(funcDecl.identifier.lexeme, new ArrayList<VVPLType>());
         for (Stmt param : funcDecl.parameters) {
-            argumentsTable.get(funcDecl.identifier.lexeme).add(param.accept(this));
+            param.accept(this);
         }
         // 
         return null;
     }
 
     @Override
-    public VVPLType visit(ParamStmt paramStmt) {
+    public Void visit(ParamStmt paramStmt) {
+        VVPLType paramType = null;
         switch (paramStmt.type.type) {
             case TokenType.NUMBER_TYPE:
-                return VVPLType.NUMBER;
+                paramType = VVPLType.NUMBER;
             case TokenType.STRING_TYPE:
-                return VVPLType.STRING;
+                paramType = VVPLType.STRING;
             case TokenType.BOOL_TYPE:
-                return VVPLType.BOOL;
+                paramType = VVPLType.BOOL;
             default:
-                return null;
+                paramType = null;
         }
+
+        argumentsTable.get(currentFunction).add(paramType);
+        functionBodyTable.get(currentFunction).arguments.create(paramStmt.identifier.lexeme);
+        return null;
     }
 
     public SymbolTable<Boolean> getExistTable() {
@@ -141,10 +152,13 @@ public class FunctionVisitor implements StmtVisitor<VVPLType> {
         return argumentsTable;
     }
 
-    public SymbolTable<Stmt> getFunctionBodyTable() {
+    public SymbolTable<Function> getFunctionBodyTable() {
         return functionBodyTable;
     }
 
+    private void scopeError(String message, int line) {
+        scopeErrors.add("Error on line " + line + ": " + message);
+    }
     
     
 }

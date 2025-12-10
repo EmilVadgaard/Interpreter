@@ -7,11 +7,11 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class CallExpr extends Expr {
-    public final Token id;
+    public final Token identifier;
     public final List<Expr> args;
     
     public CallExpr(Token id, List<Expr> args) {
-        this.id = id;
+        this.identifier = id;
         this.args = args;
     }
 

@@ -2,6 +2,7 @@ package dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +39,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     VVPLType currentExpectedReturnType = null;
 
-    private List<String> typeErrors = new ArrayList<>();
+    private List<String> typeErrors = new LinkedList<>();
 
     private static Map<TokenType, VVPLType> typeConverter;
     static {
@@ -64,11 +65,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     public List<String> analyse() {
         for (Stmt stmt : program) {
-            try {
-                analyse(stmt);
-            } catch (TypeException e) {
-                // Do some work
-            }
+            analyse(stmt);
         }
         return typeErrors;
     }
@@ -86,7 +83,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         VVPLType left = analyse(binary.left);
         VVPLType right = analyse(binary.right);
 
-        switch (binary.op.type) {
+        switch (binary.operator.type) {
             case TokenType.PLUS:
             case TokenType.SUB:
             case TokenType.MULT:
@@ -95,21 +92,24 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
             case TokenType.LESS_EQUAL:
             case TokenType.GREATER:
             case TokenType.GREATER_EQUAL:
-                //Maybe tell which side isn't compatable.
+                // Maybe tell which side isn't compatable.
                 if (!(left == VVPLType.NUMBER && right == VVPLType.NUMBER))
-                    throw new TypeException("Operator '" + binary.op.lexeme +"' can only be applied to numerical values (line " + binary.op.line + ")");
+                    error("Operator '" + binary.operator.lexeme + "' can only be applied to numerical values",
+                            binary.operator.line);
                 break;
             case TokenType.AND:
             case TokenType.OR:
-                //Maybe tell which side isn't compatable.
+                // Maybe tell which side isn't compatable.
                 if (!(left == VVPLType.NUMBER && right == VVPLType.NUMBER))
-                    throw new TypeException("Operator '" + binary.op.lexeme +"' can only be applied to boolean values (line " + binary.op.line + ")");
+                    error("Operator '" + binary.operator.lexeme + "' can only be applied to boolean values (line ",
+                            binary.operator.line);
             case TokenType.EQUALS:
             case TokenType.NOT_EQUALS:
                 if (!(left == right))
-                    throw new TypeException("Left side (type " + left + ") does not match right side (type" + right + ") of expression (line " + binary.op.line + ")");
+                    error("Left side (type " + left + ") does not match right side (type" + right
+                            + ") of expression (line ", binary.operator.line);
                 break;
-        
+
             default:
                 break;
         }
@@ -121,8 +121,8 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         VVPLType type = analyse(unary.expr);
         if ((unary.operator.type == TokenType.MINUS && type != VVPLType.NUMBER)
                 || (unary.operator.type == TokenType.NOT && type != VVPLType.BOOL)) {
-            throw new TypeException("Expression of type " + type.toString() + " is not compatible with the operator '"
-                    + unary.operator.lexeme + "' (line " + unary.operator.line);
+            error("Expression of type " + type.toString() + " is not compatible with the operator '"
+                    + unary.operator.lexeme + "'", unary.operator.line);
         }
         return type;
     }
@@ -130,12 +130,12 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     @Override
     public VVPLType visit(LiteralExpr literal) {
         VVPLType castType = null;
-        VVPLType realType = typeConverter.get(literal.literal.type);
+        VVPLType realType = typeConverter.get(literal.value.type);
         if (literal.castType != null) {
             castType = typeConverter.get(literal.castType.type);
         }
 
-        if (castType != null && canCast(castType, realType, literal.literal.line)) {
+        if (castType != null && canCast(castType, realType, literal.value.line)) {
             return castType;
         }
         // Burde ikke kunne gå galt
@@ -144,27 +144,25 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     @Override
     public VVPLType visit(AssignExpr assign) {
-        VVPLType identifierType = currentEnvironment.get(assign.ID.lexeme);
+        VVPLType identifierType = currentEnvironment.get(assign.identifier.lexeme);
         VVPLType exprType = analyse(assign.expr);
 
-        if (identifierType == exprType) {
-            return exprType;
-        } else {
-            throw new TypeException("Type " + identifierType.toString() + " doesn't match expression type "
-                    + exprType.toString() + " at line: "
-                    + assign.ID.line);
+        if (identifierType != exprType) {
+            error("Type " + identifierType.toString() + " doesn't match expression type "
+                    + exprType.toString(), assign.identifier.line);
         }
+        return exprType;
     }
 
     @Override
     public VVPLType visit(VariableExpr identifier) {
         VVPLType castType = null;
-        VVPLType realType = typeConverter.get(identifier.value.type);
+        VVPLType realType = typeConverter.get(identifier.identifier.type);
         if (identifier.castType != null) {
             castType = typeConverter.get(identifier.castType.type);
         }
 
-        if (castType != null && canCast(castType, realType, identifier.value.line)) {
+        if (castType != null && canCast(castType, realType, identifier.identifier.line)) {
             return castType;
         }
         // Burde ikke kunne gå galt
@@ -196,23 +194,22 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         } else if (realType == VVPLType.BOOL && castType == VVPLType.STRING) {
             return true;
         } else {
-            throw new TypeException(
-                    "Cannot cast from type " + realType.toString() + " to " + castType.toString() + " at line: "
-                            + line);
+            error("Cannot cast from type " + realType.toString() + " to " + castType.toString(), line);
+            return false;
         }
     }
 
     @Override
     public VVPLType visit(CallExpr callExpr) {
-        VVPLType returnType = functionTypes.get(callExpr.id.lexeme);
+        VVPLType returnType = functionTypes.get(callExpr.identifier.lexeme);
         List<VVPLType> argumentTypes = new ArrayList<>();
         for (Expr arg : callExpr.args) {
             argumentTypes.add(analyse(arg));
         }
         // lav 2 strenge, som et tuples for input arguments og expected respektivt.
         for (int i = 0; i < argumentTypes.size(); i++) {
-            if (argumentTypes.get(i) != argumentsTable.get(callExpr.id.lexeme).get(i))
-                throw new TypeException("Function " + callExpr.id.lexeme + " expects the parameter types " + "");
+            if (argumentTypes.get(i) != argumentsTable.get(callExpr.identifier.lexeme).get(i))
+                error("Function " + callExpr.identifier.lexeme + " expects the parameter types " + "", callExpr.identifier.line);
 
         }
 
@@ -222,25 +219,34 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     @Override
     public Void visit(BlockStmt blockStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        for (Stmt stmt : blockStmt.stmts) {
+            analyse(stmt);
+        }
+        return null;
     }
 
     @Override
     public Void visit(ReturnStmt returnStmt) {
         VVPLType returnType = analyse(returnStmt.expr);
         if (returnType != currentExpectedReturnType) {
-            throw new TypeException("Return type " + returnType.toString() + ", doesn't match expected return type "
-                    + currentExpectedReturnType.toString() + "(line " + returnStmt.line + ")");
+            error("Return type " + returnType.toString() + ", doesn't match expected return type "
+                    + currentExpectedReturnType.toString(), returnStmt.line);
         }
         return null;
     }
 
     @Override
     public Void visit(IfStmt ifStmt) {
-        // Tjek condition type
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        VVPLType condType = analyse(ifStmt.condition);
+
+        if (condType != VVPLType.BOOL) {
+            error("Expected " + VVPLType.BOOL.toString() + " in condition of if-statement, got " + condType.toString(), ifStmt.line);
+        }
+        analyse(ifStmt.thenBranch);
+        if (ifStmt.elseBranch != null)
+            analyse(ifStmt.elseBranch);
+
+        return null;
     }
 
     @Override
@@ -251,39 +257,69 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     @Override
     public Void visit(WhileStmt whileStmt) {
-        // tjek condition type
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        VVPLType condType = analyse(whileStmt.condition);
+
+        if (condType != VVPLType.BOOL) {
+            error("Expected " + VVPLType.BOOL.toString() + " in condition of while-statement, got " + condType.toString(), whileStmt.line);
+        }
+        analyse(whileStmt.body);
+
+        return null;
     }
 
     @Override
     public Void visit(ExprStmt exprStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        analyse(exprStmt.expr);
+        return null;
     }
 
     @Override
     public Void visit(VarDecl varDecl) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        VVPLType varType = typeConverter.get(varDecl.type);
+        currentEnvironment.create(varDecl.identifier.lexeme, varType);
+        
+        if (varDecl.initializer != null) {
+            VVPLType exprType = analyse(varDecl.initializer);
+            if (varType != exprType)
+                error("Variable " + varDecl.identifier.lexeme + " declared as: " + varType  + " is not compatible with expression type of: " + exprType, varDecl.line);
+        }
+        return null;
     }
 
     @Override
     public Void visit(FuncDecl funcDecl) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        SymbolTable<VVPLType> oldTable = currentEnvironment;
+        currentEnvironment = new SymbolTable<>();
+        for (Stmt param : funcDecl.parameters) {
+            analyse(param);
+        }
+        
+        analyse(funcDecl.body);
+        currentEnvironment = oldTable;
+        return null;
     }
 
     @Override
     public Void visit(ParamStmt paramStmt) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'visit'");
+        currentEnvironment.create(paramStmt.identifier.lexeme, typeConverter.get(paramStmt.type));
+        return null;
+    }
+
+    private void error(String message, int line) {
+        typeErrors.add("Error on line " + line + ": " + message);
     }
 
 }
 
 class TypeException extends RuntimeException {
-    public TypeException(String message) {
+    List<String> errorMessages;
+
+    public TypeException(String message, List<String> errorMessages) {
         super(message);
+        this.errorMessages = errorMessages;
+    }
+
+    public List<String> getErrorMessages() {
+        return this.errorMessages;
     }
 }

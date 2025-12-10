@@ -6,12 +6,13 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
 
 public class WhileStmt extends Stmt {
 
-    public final Expr expr;
-    public final Stmt stmt;
+    public final Expr condition;
+    public final Stmt body;
 
-    public WhileStmt(Expr expr, Stmt stmt) {
-        this.expr = expr;
-        this.stmt = stmt;
+    public WhileStmt(Expr expr, Stmt stmt, int line) {
+        super(line);
+        this.condition = expr;
+        this.body = stmt;
     }
 
     @Override

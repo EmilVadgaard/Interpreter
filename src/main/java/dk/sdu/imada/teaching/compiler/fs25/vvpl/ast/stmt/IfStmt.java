@@ -9,7 +9,8 @@ public class IfStmt extends Stmt {
     public final Stmt thenBranch;
     public final Stmt elseBranch;
     
-    public IfStmt(Expr condition, Stmt thenBranch, Stmt elseBranch) {
+    public IfStmt(Expr condition, Stmt thenBranch, Stmt elseBranch, int line) {
+        super(line);
         this.condition = condition;
         this.thenBranch = thenBranch;
         this.elseBranch = elseBranch;

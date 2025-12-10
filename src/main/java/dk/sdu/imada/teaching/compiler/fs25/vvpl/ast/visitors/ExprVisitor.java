@@ -24,7 +24,7 @@ public interface ExprVisitor<T> {
     public T visit(AssignExpr assign);
 
 
-    public T visit(VariableExpr identifier);
+    public T visit(VariableExpr variable);
 
     public T visit(GroupingExpr groupingExpr);
 

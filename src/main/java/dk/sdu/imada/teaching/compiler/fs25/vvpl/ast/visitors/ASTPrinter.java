@@ -40,11 +40,11 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     String out = "";
     out = addLine(out, "VarDecl");
     indent++;
-    out = addLine(out, varDecl.ID.lexeme);
+    out = addLine(out, varDecl.identifier.lexeme);
     out = addLine(out, varDecl.type.lexeme);
 
-    if (varDecl.expr != null) {
-      out = out.concat(varDecl.expr.accept(this));
+    if (varDecl.initializer != null) {
+      out = out.concat(varDecl.initializer.accept(this));
     }
 
     indent--;
@@ -64,7 +64,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     String out = "";
     out = addLine(out, "AssignExpr");
     indent++;
-    out = addLine(out, assign.ID.lexeme);
+    out = addLine(out, assign.identifier.lexeme);
     out = out.concat(assign.expr.accept(this));
     indent--;
     return out;
@@ -98,8 +98,8 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     String out = "";
     out = addLine(out, "WhileStmt");
     indent++;
-    out = out.concat(whileStmt.expr.accept(this));
-    out = out.concat(whileStmt.stmt.accept(this));
+    out = out.concat(whileStmt.condition.accept(this));
+    out = out.concat(whileStmt.body.accept(this));
     indent--;
     return out;
   }
@@ -120,11 +120,11 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
   public String visit(BinaryExpr binary) {
     String out = "";
 
-    if (binary.op == null) {
+    if (binary.operator == null) {
       return binary.left.accept(this);
     }
 
-    if (isLogical(binary.op.type)) {
+    if (isLogical(binary.operator.type)) {
       out = addLine(out, "LogicalExpr");
     } else {
       out = addLine(out, "BinaryExpr");
@@ -133,7 +133,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     indent++;
     out = out.concat(binary.left.accept(this));
 
-    out = addLine(out, binary.op.lexeme);
+    out = addLine(out, binary.operator.lexeme);
     out = out.concat(binary.right.accept(this));
     indent--;
     return out;
@@ -174,7 +174,7 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     if (identifier.castType != null) {
       out = addLine(out, "Cast_To " + identifier.castType.lexeme);
     }
-    out = addLine(out, identifier.value.lexeme);
+    out = addLine(out, identifier.identifier.lexeme);
     indent--;
     return out;
   }
@@ -186,10 +186,10 @@ public class ASTPrinter implements ExprVisitor<String>, StmtVisitor<String> {
     if (literal.castType != null) {
       out = addLine(out, "Cast_To " + literal.castType.lexeme);
     }
-    if (literal.literal.type.equals(TokenType.NUMBER))
-      out = addLine(out, literal.literal.literal.toString());
+    if (literal.value.type.equals(TokenType.NUMBER))
+      out = addLine(out, literal.value.literal.toString());
     else
-      out = addLine(out, literal.literal.lexeme);
+      out = addLine(out, literal.value.lexeme);
     indent--;
     return out;
   }

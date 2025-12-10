@@ -6,14 +6,15 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class VarDecl extends Stmt {
-    public final Token ID;
+    public final Token identifier;
     public final Token type;
-    public final Expr expr;
+    public final Expr initializer;
     
-    public VarDecl(Token iD, Token type, Expr expr) {
-        ID = iD;
+    public VarDecl(Token iD, Token type, Expr expr, int line) {
+        super(line);
+        identifier = iD;
         this.type = type;
-        this.expr = expr;
+        this.initializer = expr;
     }
 
     @Override

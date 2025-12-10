@@ -8,7 +8,8 @@ public class ParamStmt extends Stmt {
     public final Token identifier;
     public final Token type;
 
-    public ParamStmt(Token identifier, Token type) {
+    public ParamStmt(Token identifier, Token type, int line) {
+        super(line);
         this.identifier = identifier;
         this.type = type;
     }

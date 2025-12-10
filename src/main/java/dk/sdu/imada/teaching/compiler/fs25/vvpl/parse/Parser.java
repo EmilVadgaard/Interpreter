@@ -106,6 +106,7 @@ public class Parser {
 
 
     private Stmt varDecl() {
+        int line = peek().line;
         consume(TokenType.VAR);
         Token id = peek();
         consume(TokenType.IDENTIFIER);
@@ -122,10 +123,11 @@ public class Parser {
         }
         consume(TokenType.SEMICOLON);
 
-        return new VarDecl(id, type, expr);
+        return new VarDecl(id, type, expr, line);
     }
 
     private Stmt funcDecl() {
+        int line = peek().line;
         consume(TokenType.FUNCTION);
         Token id = peek();
         consume(TokenType.IDENTIFIER);
@@ -143,10 +145,11 @@ public class Parser {
             consumeTypes();
         }
         Stmt body = blockStatement();
-        return new FuncDecl(id, params, type, body);
+        return new FuncDecl(id, params, type, body, line);
     }
 
     private List<Stmt> parameters() {
+        int line = peek().line;
         List<Stmt> params = new ArrayList<>();
         do {
             Token id = peek();
@@ -154,7 +157,7 @@ public class Parser {
             consume(TokenType.TYPE_DEF);
             Token type = peek();
             consumeTypes();
-            params.add(new ParamStmt(id, type));
+            params.add(new ParamStmt(id, type, line));
         } while (consumeIf(TokenType.COMMA));
         return params;
     }
@@ -323,12 +326,14 @@ public class Parser {
     }
 
     private Stmt expressionStatement() {
+        int line = peek().line;
         Expr expr = expression();
         consume(TokenType.SEMICOLON);
-        return new ExprStmt(expr);
+        return new ExprStmt(expr, line);
     }
 
     private Stmt blockStatement() {
+        int line = peek().line;
         List<Stmt> blockStatements = new ArrayList<>();
         consume(TokenType.LEFT_BRACE);
         while (!peek().type.equals(TokenType.RIGHT_BRACE)) {
@@ -340,28 +345,31 @@ public class Parser {
             }
         }
         consume(TokenType.RIGHT_BRACE);
-        return new BlockStmt(blockStatements);
+        return new BlockStmt(blockStatements, line);
     }
 
     private Stmt printStatement() {
+        int line = peek().line;
         consume(TokenType.PRINT);
         Expr expr = expression();
         consume(TokenType.SEMICOLON);
 
-        return new PrintStmt(expr);
+        return new PrintStmt(expr, line);
     }
 
     private Stmt whileStatement() {
+        int line = peek().line;
         consume(TokenType.WHILE);
         consume(TokenType.LEFT_PAREN);
         Expr expr = expression();
         consume(TokenType.RIGHT_PAREN);
         Stmt stmt = statement();
 
-        return new WhileStmt(expr, stmt);
+        return new WhileStmt(expr, stmt, line);
     }
 
     private Stmt ifStatement() {
+        int line = peek().line;
         consume(TokenType.IF);
         consume(TokenType.LEFT_PAREN);
         Expr expr = expression();
@@ -377,7 +385,7 @@ public class Parser {
             elseBranch = statement();
         }
 
-        return new IfStmt(expr, thenBranch, elseBranch);
+        return new IfStmt(expr, thenBranch, elseBranch, line);
     }
 
     private Stmt returnStatement() {
