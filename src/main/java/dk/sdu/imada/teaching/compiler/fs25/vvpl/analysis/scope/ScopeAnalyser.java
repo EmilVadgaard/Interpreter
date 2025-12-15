@@ -38,6 +38,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     boolean isReturnSeen = false;
     int lastReturnSeen = -1;
     boolean isInFunction = false;
+    /* boolean isInFunctionWithReturnType = false; */
 
     List<Stmt> program;
 
@@ -60,8 +61,10 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     }
 
     public void analyse(Stmt stmt) {
-        if (isReturnSeen)
-            error("Unreachable code. Return already seen in current branch", lastReturnSeen);
+        if (isReturnSeen) {
+            error("Unreachable code. Return already seen in current branch", stmt.line);
+            return;
+        }
         stmt.accept(this);
     }
 
@@ -76,6 +79,8 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
         for (Stmt stmt : blockStmt.stmts) {
             analyse(stmt);
         }
+        /* if (!isReturnSeen && isInFunctionWithReturnType)
+            error("No return statement in non-void function", blockStmt.line); */
         currentScope = oldScope;
         isReturnSeen = false;
 
@@ -85,8 +90,10 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     @Override
     public Void visit(ReturnStmt returnStmt) {
         lastReturnSeen = returnStmt.line;
-        if (!isInFunction)
+        if (!isInFunction) {
             error("Return statement exists outside of function", returnStmt.line);
+            return null;
+        }
 
         isReturnSeen = true;
         if (returnStmt.expr != null)
@@ -165,9 +172,13 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
                 analyse(param);
             }
         }
+        /* if (funcDecl.type != null) {
+            isInFunctionWithReturnType = true;
+        } */
         isInFunction = true;
         analyse(funcDecl.body);
         isInFunction = false;
+        /* isInFunctionWithReturnType = false; */
         currentScope = oldScope;
 
         return null;

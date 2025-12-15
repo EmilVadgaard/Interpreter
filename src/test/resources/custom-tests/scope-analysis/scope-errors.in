@@ -1,0 +1,24 @@
+function no_good() {
+    variable a has_type Number is 3;
+    if (a LESS 3) {
+        return;
+        if (a GREATER 3) {  # unreachable code
+            return;
+        }
+    }
+}
+
+return 3;   # return outside of function
+variable a has_type String is "a";
+variable a has_type String is "b";  # redefinition
+variable b has_type Number;         # uninitialized variable
+
+{
+    function innerFunc() {
+        write_to_console "i'm nested";
+    }
+}
+
+innerFunc();
+
+no_good(44);

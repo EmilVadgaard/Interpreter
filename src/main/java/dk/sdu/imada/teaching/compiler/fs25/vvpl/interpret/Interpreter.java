@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions.Function;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.VVPLType;
@@ -52,7 +53,7 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
             try {
                 evaluate(stmt);
             } catch (InterpretationError e) {
-                output.add(e.getMessage());
+                output.add(ErrorTypeStrings.RUNTIME_ERROR + ", line " + e.getLine() + ": " + e.getMessage());
                 return output;
             }
         }
@@ -81,11 +82,10 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
             case SUB:
                 return (Double) left - (Double) right;
             case DIV:
-                try {
-                    return (Double) left / (Double) right;
-                } catch (ArithmeticException e) {
+                if ( ((Double) right).equals(Double.valueOf(0)))
                     throw new InterpretationError("Division by zero", binary.operator.line);
-                }
+                else
+                    return (Double) left / (Double) right;
             case MULT:
                 return (Double) left * (Double) right;
             case LESS:

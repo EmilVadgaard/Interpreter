@@ -1,0 +1,2 @@
+write_to_console cast_to String true;
+write_to_console cast_to String "I'm still a string";

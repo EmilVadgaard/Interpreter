@@ -211,7 +211,7 @@ public class Parser {
         Expr right = null;
         while (peek().type.equals(TokenType.AND)) {
             op = peek();
-            consume(TokenType.OR);
+            consume(TokenType.AND);
             right = equality();
         }
 
@@ -406,6 +406,10 @@ public class Parser {
             current++;
             return;
         }
+        /* if (t == TokenType.SEMICOLON) {
+            parseErrors.add("line " + current + ": " + "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString());
+            return;
+        } */
         //Temporary solution
         throw new ParseException(
                 "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString(), currentToken.line);

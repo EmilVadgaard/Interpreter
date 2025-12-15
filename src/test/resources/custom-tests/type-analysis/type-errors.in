@@ -1,0 +1,33 @@
+add(3 "hello");
+subtract("no" 5);
+divide(false "yes");
+
+true GREATER 14;
+"thirteen" GREATER_EQUAL 13;
+true LESS false;
+
+13 OR true;
+false OR 13;
+"yep" OR "uh huh";
+
+false AND "no";
+0 AND true;
+"nuh uh" AND "mhmm";
+
+-"three";
+NOT 5;
+
+function params(a has_type String) {
+    return;
+}
+
+params(400);
+
+cast_to Bool "hello";
+
+function silly_while() has_type Number {
+    loop_while ("yes") {
+        add(1 1);
+    }
+    return "no";
+}

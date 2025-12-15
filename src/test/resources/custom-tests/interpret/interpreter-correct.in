@@ -1,0 +1,38 @@
+# Binary
+write_to_console 5 GREATER 3;
+write_to_console 5 GREATER 5;
+write_to_console 4 GREATER_EQUAL 3;
+
+write_to_console 5 NOT_EQUALS 5;
+
+
+write_to_console true AND true;
+write_to_console false AND false;
+write_to_console true AND false;
+write_to_console false AND true;
+
+write_to_console true OR false;
+write_to_console false OR true;
+write_to_console false OR false;
+write_to_console true OR true;
+
+# Cast
+write_to_console cast_to Bool 13;
+write_to_console cast_to Bool 256263;
+
+# Grouping
+write_to_console (add(3 65));
+
+write_to_console cast_to Number ( cast_to String ( add(3 9) ));
+
+# Literal (and return)
+lucky();    # Called before definition
+function lucky() {
+    write_to_console cast_to Number "13.0";
+    return;
+}
+
+# Unary
+write_to_console NOT true;
+write_to_console NOT false;
+write_to_console -13;

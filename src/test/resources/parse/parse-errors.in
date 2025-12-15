@@ -7,7 +7,7 @@ a is true false;					# operator missing
 
 
 NOT ; 								# missing operand
-variable a2 of_type Bool is true 	# missing semicolon
+variable a2 has_type Bool is true 	# missing semicolon
 
 a is add(b,c);
 
