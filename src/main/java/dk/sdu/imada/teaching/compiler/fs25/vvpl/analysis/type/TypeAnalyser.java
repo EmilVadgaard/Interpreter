@@ -215,19 +215,17 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     public VVPLType visit(CallExpr callExpr) {
         VVPLType returnType = functionTypes.get(callExpr.identifier.lexeme);
         List<VVPLType> argumentTypes = new ArrayList<>();
-        if (callExpr.args != null) {
-            for (Expr arg : callExpr.args) {
-                argumentTypes.add(analyse(arg));
-            }
+
+        for (Expr arg : callExpr.args) {
+            argumentTypes.add(analyse(arg));
         }
         
         String args = argumentTypes.toString().replace('[', '(').replace(']', ')');
         String expected = argumentsTable.get(callExpr.identifier.lexeme).toString().replace('[', '(').replace(']', ')') ;
 
-
         for (int i = 0; i < argumentTypes.size(); i++) {
             if (!argumentTypes.get(i).equals(argumentsTable.get(callExpr.identifier.lexeme).get(i)))
-                error("Function " + callExpr.identifier.lexeme + " expects the parameter types " + "", callExpr.identifier.line);
+                error("Function '" + callExpr.identifier.lexeme + "' expects the parameter types: " + expected + " but got: " + args, callExpr.identifier.line);
 
         }
 
@@ -300,7 +298,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         
         VVPLType exprType = analyse(varDecl.initializer);
         if (varType != exprType)
-            error("Variable " + varDecl.identifier.lexeme + " declared as: " + varType  + " is not compatible with expression type of: " + exprType, varDecl.line);
+            error("Variable '" + varDecl.identifier.lexeme + "' declared as: " + varType  + " is not compatible with expression type of: " + exprType, varDecl.line);
         return null;
     }
 

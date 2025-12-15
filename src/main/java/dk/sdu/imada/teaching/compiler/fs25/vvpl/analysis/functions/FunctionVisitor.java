@@ -1,11 +1,10 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions.Function;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.VVPLType;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
@@ -18,10 +17,8 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.PrintStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.ReturnStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.VarDecl;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.WhileStmt;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.TokenType;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.scope.ScopeException;
 
 public class FunctionVisitor implements StmtVisitor<Void> {
     private List<Stmt> program;
@@ -38,12 +35,11 @@ public class FunctionVisitor implements StmtVisitor<Void> {
         this.program = program;
     }
 
-    public void visitFunctions() {
+    public List<String> visitFunctions() {
         for (Stmt stmt : program) {
             stmt.accept(this);
         }
-        if (!scopeErrors.isEmpty())
-            throw new ScopeException("SCOPE_ERROR", scopeErrors);
+        return scopeErrors;
     }
 
     @Override
@@ -166,7 +162,7 @@ public class FunctionVisitor implements StmtVisitor<Void> {
     }
 
     private void scopeError(String message, int line) {
-        scopeErrors.add("Error on line " + line + ": " + message);
+        scopeErrors.add(ErrorTypeStrings.SCOPE_ERROR + ", line " + line + ": " + message);
     }
     
     

@@ -1,33 +1,36 @@
-add(3 "hello");
-subtract("no" 5);
-divide(false "yes");
+add(3 "hello");                                 # term with only left side number
+subtract("no" 5);                               # term with only right side number
+divide(false "yes");                            # term with no numbers
 
-true GREATER 14;
-"thirteen" GREATER_EQUAL 13;
-true LESS false;
+true GREATER 14;                                # comparison with only right side number
+13 GREATER_EQUAL "thirteen";                    # comparison with only left side number
+true LESS false;                                # comparison with no numbers
 
-13 OR true;
-false OR 13;
-"yep" OR "uh huh";
+13 OR true;                                     # or with only right side boolean
+false OR 13;                                    # or with only left side boolean
+"yep" OR "uh huh";                              # or with no booleans
 
-false AND "no";
-0 AND true;
-"nuh uh" AND "mhmm";
+false AND "no";                                 # and with only left side boolean
+0 AND true;                                     # and with only right side boolean
+"nuh uh" AND "mhmm";                            # and with no booleans
 
--"three";
-NOT 5;
+-"three";                                       # cannot negate string
+NOT 5;                                          # wrong negation operator for number
 
 function params(a has_type String) {
     return;
 }
 
-params(400);
+params(400);                                    # wrong parameter type
 
-cast_to Bool "hello";
+cast_to Bool "hello";                           # cannot cast string to bool (literal)
+variable s has_type String is "hello there";
+cast_to Bool s;                                 # cannot cast string to bool (variable)
+cast_to Bool ( cast_to String true);            # cannot cast string to bool (grouping)
 
 function silly_while() has_type Number {
-    loop_while ("yes") {
+    loop_while ("yes") {                        # non boolean in conditional
         add(1 1);
     }
-    return "no";
+    return "no";                                # wrong return-type for function
 }

@@ -28,9 +28,8 @@ import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.VarDecl;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.stmt.WhileStmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.StmtVisitor;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.TokenType;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.TokenType.*;
+
 
 public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
 
@@ -167,6 +166,10 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
             case STRING_TYPE:
                 return value.toString();
             case BOOL_TYPE:
+                // bool -> bool
+                if (value instanceof Boolean) 
+                    return value;
+                // number -> bool
                 if ((Double) value == 13)
                     return true;
                 else

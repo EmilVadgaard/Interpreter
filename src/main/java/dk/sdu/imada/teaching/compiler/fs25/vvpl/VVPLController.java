@@ -23,18 +23,16 @@ public class VVPLController {
             List<String> output;
 
             FunctionVisitor functionScanner = new FunctionVisitor(program);
-            functionScanner.visitFunctions();
+            List<String> scopeErrors = functionScanner.visitFunctions();
 
             ScopeAnalyser scopeAnalyser = new ScopeAnalyser(program, functionScanner.getExistTable(),
-                    functionScanner.getArgumentsTable());
+                    functionScanner.getArgumentsTable(), scopeErrors);
             output = scopeAnalyser.analyse();
             if (!output.isEmpty())
                 return output;
-
+            
             TypeAnalyser typeAnalyser = new TypeAnalyser(program, functionScanner.getTypeTable(), functionScanner.getArgumentsTable());
-            output = typeAnalyser.analyse();
-            if (!output.isEmpty())
-                return output;
+            typeAnalyser.analyse();
 
             Interpreter interpreter = new Interpreter(program, functionScanner.getFunctionBodyTable());
             output = interpreter.interpret();

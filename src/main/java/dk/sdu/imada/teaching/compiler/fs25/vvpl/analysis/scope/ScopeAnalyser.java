@@ -1,12 +1,15 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.scope;
 
-import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.VVPLException;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTableException;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.VVPLType;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
@@ -35,6 +38,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     SymbolTable<Token> currentScope = new SymbolTable<>();
     SymbolTable<Boolean> existsTable;
     SymbolTable<List<VVPLType>> argumentTable;
+    List<String> functionScopeErrors;
     boolean isReturnSeen = false;
     int lastReturnSeen = -1;
     boolean isInFunction = false;
@@ -45,24 +49,36 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     List<String> scopeErrors = new LinkedList<>();
 
     public ScopeAnalyser(List<Stmt> program, SymbolTable<Boolean> existsTable,
-            SymbolTable<List<VVPLType>> argumentTable) {
+            SymbolTable<List<VVPLType>> argumentTable, List<String> functionScopeErrors) {
         this.program = program;
         this.existsTable = existsTable;
         this.argumentTable = argumentTable;
+        this.functionScopeErrors = functionScopeErrors;
     }
 
     public List<String> analyse() {
         for (Stmt stmt : program) {
             analyse(stmt);
         }
-        if(!scopeErrors.isEmpty())
-            throw new VVPLException(scopeErrors, ErrorTypeStrings.SCOPE_ERROR);
+        // remember to add errors from function visitor
+        for (String error : functionScopeErrors) {
+            scopeErrors.add(error);
+        }
+        if (!scopeErrors.isEmpty()) {
+            // sort the errors by their line number
+            Pattern pattern = Pattern.compile("\\d+");
+            scopeErrors.sort(Comparator.comparingInt(s -> {
+                Matcher matcher = pattern.matcher(s);
+                matcher.find();
+                return Integer.parseInt(matcher.group());
+            }));
+        }
         return scopeErrors;
     }
 
     public void analyse(Stmt stmt) {
         if (isReturnSeen) {
-            error("Unreachable code. Return already seen in current branch", stmt.line);
+            scopeError("Unreachable code. Return already seen in current branch", stmt.line);
             return;
         }
         stmt.accept(this);
@@ -79,8 +95,10 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
         for (Stmt stmt : blockStmt.stmts) {
             analyse(stmt);
         }
-        /* if (!isReturnSeen && isInFunctionWithReturnType)
-            error("No return statement in non-void function", blockStmt.line); */
+        /*
+         * if (!isReturnSeen && isInFunctionWithReturnType)
+         * error("No return statement in non-void function", blockStmt.line);
+         */
         currentScope = oldScope;
         isReturnSeen = false;
 
@@ -91,7 +109,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     public Void visit(ReturnStmt returnStmt) {
         lastReturnSeen = returnStmt.line;
         if (!isInFunction) {
-            error("Return statement exists outside of function", returnStmt.line);
+            scopeError("Return statement exists outside of function", returnStmt.line);
             return null;
         }
 
@@ -135,25 +153,17 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     @Override
     public Void visit(VarDecl varDecl) {
-        
+
         String symbol = varDecl.identifier.lexeme;
-        if (isInFunction) {
-            try {
-                currentScope.create(symbol, varDecl.identifier);
-            } catch (RuntimeException e) {
-                // Fix this catch
-                Token foundSymbol = currentScope.get(symbol);
-                error(symbol + " already declared in scope on line: " + foundSymbol.line, varDecl.identifier.line);
-            }
-        } else if (currentScope.contains(symbol)) {
-            Token foundSymbol = currentScope.get(symbol);
-            error(symbol + " already declared in scope on line: " + foundSymbol.line, varDecl.identifier.line);
-        } else {
+        try {
             currentScope.create(symbol, varDecl.identifier);
+        } catch (SymbolTableException e) {
+            Token foundSymbol = currentScope.get(symbol);
+            scopeError(symbol + " already declared in scope on line: " + foundSymbol.line, varDecl.identifier.line);
         }
 
         if (varDecl.initializer == null) {
-            error(symbol + " needs to be initialized", lastReturnSeen);
+            scopeError(symbol + " needs to be initialized", varDecl.line);
         } else {
             analyse(varDecl.initializer);
         }
@@ -164,7 +174,8 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     @Override
     public Void visit(FuncDecl funcDecl) {
         if (isInFunction || currentScope.outer != null)
-            error("Function: '" + funcDecl.identifier + "' declared inside non-global scope", funcDecl.identifier.line);
+            scopeError("Function: '" + funcDecl.identifier.lexeme + "' declared inside non-global scope",
+                    funcDecl.identifier.line);
         SymbolTable<Token> oldScope = currentScope;
         currentScope = new SymbolTable<>();
         if (funcDecl.parameters != null) {
@@ -172,9 +183,11 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
                 analyse(param);
             }
         }
-        /* if (funcDecl.type != null) {
-            isInFunctionWithReturnType = true;
-        } */
+        /*
+         * if (funcDecl.type != null) {
+         * isInFunctionWithReturnType = true;
+         * }
+         */
         isInFunction = true;
         analyse(funcDecl.body);
         isInFunction = false;
@@ -213,7 +226,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     public Void visit(AssignExpr assign) {
         String symbol = assign.identifier.lexeme;
         if (!currentScope.contains(symbol))
-            error("'" + symbol + "' not declared in scope", assign.identifier.line);
+            scopeError("'" + symbol + "' not declared in scope", assign.identifier.line);
         analyse(assign.expr);
         return null;
     }
@@ -221,7 +234,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     @Override
     public Void visit(VariableExpr identifier) {
         if (!currentScope.contains(identifier.identifier.lexeme))
-            error("'" + identifier.identifier.lexeme + "' not declared in scope", identifier.identifier.line);
+            scopeError("'" + identifier.identifier.lexeme + "' not declared in scope", identifier.identifier.line);
         return null;
     }
 
@@ -234,12 +247,15 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     @Override
     public Void visit(CallExpr callExpr) {
         if (!existsTable.contains(callExpr.identifier.lexeme)) {
-            error("Function " + callExpr.identifier.lexeme + " is not declared", callExpr.identifier.line);
+            scopeError("Function " + callExpr.identifier.lexeme + " is not declared", callExpr.identifier.line);
+            return null;
         }
         int functionArgAmount = argumentTable.get(callExpr.identifier.lexeme).size();
         if (callExpr.args.size() != functionArgAmount) {
-            error("Function " + callExpr.identifier.lexeme + " requires " + functionArgAmount
-                    + " arguments, but " + callExpr.args.size() + " were provided", callExpr.identifier.line);
+            String wasOrWere = callExpr.args.size() == 1 ? "was" : "were"; // yay grammar
+            functionError("Function " + callExpr.identifier.lexeme + " requires " + functionArgAmount
+                    + " arguments, but " + callExpr.args.size() + " " + wasOrWere + " provided",
+                    callExpr.identifier.line);
         }
         for (Expr expr : callExpr.args) {
             analyse(expr);
@@ -247,8 +263,12 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
         return null;
     }
 
-    private void error(String message, int line) {
-        scopeErrors.add("line " + line + ": " + message);
+    private void scopeError(String message, int line) {
+        scopeErrors.add(ErrorTypeStrings.SCOPE_ERROR + ", line " + line + ": " + message);
+    }
+
+    private void functionError(String message, int line) {
+        scopeErrors.add(ErrorTypeStrings.FUNC_ERROR + ", line " + line + ": " + message);
     }
 
 }

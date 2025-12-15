@@ -87,9 +87,9 @@ public class Parser {
                 case TokenType.RETURN:
                 case TokenType.VAR:
                 case TokenType.EOF:
-                case TokenType.RIGHT_BRACE:
                     syncPointFound = true;
                     break;
+                case TokenType.RIGHT_BRACE:
                 case TokenType.SEMICOLON:
                     current++;
                     syncPointFound = true;
@@ -99,11 +99,9 @@ public class Parser {
             }
             if (!syncPointFound)
                 current++;
-            if (isAtEnd())
-                syncPointFound = true;
+            
         }
     }
-
 
     private Stmt varDecl() {
         int line = peek().line;
@@ -117,9 +115,6 @@ public class Parser {
         if (peek().type.equals(TokenType.ASSIGN)) {
             consume(TokenType.ASSIGN);
             expr = expression();
-        }
-        if (peek().type.equals(TokenType.MINUS)) {
-            consume(TokenType.MINUS);
         }
         consume(TokenType.SEMICOLON);
 
@@ -163,6 +158,8 @@ public class Parser {
     }
 
     private Stmt statement() {
+        if (peek().type == TokenType.EOF)
+            throw new ParseException("Unexpected end-of-file", peek().line-1);
         switch (peek().type) {
             case TokenType.IF:
                 return ifStatement();
@@ -180,6 +177,8 @@ public class Parser {
     }
 
     private Expr expression() {
+        if (peek().type == TokenType.EOF)
+                throw new ParseException("Unexpected end-of-file", peek().line-1);
         if (peekNext().type.equals(TokenType.ASSIGN)) {
             Token id = peek();
             consume(TokenType.IDENTIFIER);
@@ -278,13 +277,13 @@ public class Parser {
     }
 
     private Expr call() {
-        //TODO: ret så det ikke skal være en identifier for en function.
+        // TODO: ret så det ikke skal være en identifier for en function.
         if (peekNext().type.equals(TokenType.LEFT_PAREN)) {
             Token id = peek();
             primary();
             consume(TokenType.LEFT_PAREN);
             List<Expr> args = new LinkedList<>();
-            if (!peek().type.equals(TokenType.RIGHT_PAREN)){
+            if (!peek().type.equals(TokenType.RIGHT_PAREN)) {
                 args = arguments();
             }
             consume(TokenType.RIGHT_PAREN);
@@ -341,7 +340,7 @@ public class Parser {
             try {
                 blockStatements.add(decl());
             } catch (ParseException e) {
-                parseErrors.add("line " + e.line + e.getMessage());
+                parseErrors.add("line " + e.line + ": " + e.getMessage());
                 synchronize();
             }
         }
@@ -376,9 +375,9 @@ public class Parser {
         Expr expr = expression();
         consume(TokenType.RIGHT_PAREN);
 
-        if (peek().type.equals(TokenType.ELSE) || peek().type.equals(TokenType.EOF))
-            throw new ParseException("Expected then branch", line);   
-        
+        if (peek().type.equals(TokenType.ELSE))
+            throw new ParseException("Unrecognized token, expected then branch after if-statement", line);
+
         Stmt thenBranch = statement();
         Stmt elseBranch = null;
         if (peek().type.equals(TokenType.ELSE)) {
@@ -406,13 +405,11 @@ public class Parser {
             current++;
             return;
         }
-        /* if (t == TokenType.SEMICOLON) {
-            parseErrors.add("line " + current + ": " + "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString());
-            return;
-        } */
-        //Temporary solution
+        
+        // Temporary solution
         throw new ParseException(
-                "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString(), currentToken.line);
+                "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString(),
+                currentToken.line);
     }
 
     private boolean consumeIf(TokenType t) {
@@ -439,9 +436,10 @@ public class Parser {
             return true;
         }
 
-        //Temporary solution
+        // Temporary solution
         throw new ParseException(
-                "Unrecognized token, expected TYPE" + " got: " + tokens.get(current).type.toString(), tokens.get(current).line);
+                "Unrecognized token, expected TYPE" + " got: " + tokens.get(current).type.toString(),
+                tokens.get(current).line);
     }
 
     private boolean consumeOperators() {
@@ -461,9 +459,11 @@ public class Parser {
             current++;
             return true;
         }
-        //Temporary solution
+
+        // This should not happen
         throw new ParseException(
-                "Unrecognized token, expected OPERATOR " + "got: " + tokens.get(current).type.toString(), tokens.get(current).line);
+                "Unrecognized token, expected arithmetic operator, but got: " + tokens.get(current).type.toString(),
+                tokens.get(current).line);
     }
 
     private boolean consumeLiterals() {
@@ -484,9 +484,10 @@ public class Parser {
             current++;
             return true;
         }
-        //Temporary solution
+        // Temporary solution
         throw new ParseException(
-                "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString(), currentToken.line);
+                "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString(),
+                currentToken.line);
     }
 
     private Token peek() {
@@ -502,10 +503,13 @@ public class Parser {
     }
 
 }
+
 class ParseException extends RuntimeException {
-    int line;
+    public final int line;
+
     public ParseException(String message, int line) {
         super(message);
         this.line = line;
     }
+
 }

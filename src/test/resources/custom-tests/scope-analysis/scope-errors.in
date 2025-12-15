@@ -2,23 +2,39 @@ function no_good() {
     variable a has_type Number is 3;
     if (a LESS 3) {
         return;
-        if (a GREATER 3) {  # unreachable code
+        if (a GREATER 3) {                  # unreachable code
             return;
         }
     }
 }
 
-return 3;   # return outside of function
+return 3;                                   # return outside of function
 variable a has_type String is "a";
-variable a has_type String is "b";  # redefinition
-variable b has_type Number;         # uninitialized variable
+variable a has_type String is "b";          # redefinition
+variable b has_type Number;                 # uninitialized variable
+c is 2;                                     # not declared
 
-{
-    function innerFunc() {
+function outerFunc() {
+    function innerFunc() {                  # nested function declaration
         write_to_console "i'm nested";
     }
 }
 
-innerFunc();
+{
+    function innerFunc() {                  # function declared inside new scope
+        write_to_console "i'm in a scope";
+    }
+}
 
-no_good(44);
+innerFunc();                                # undefined function called
+
+no_good(44);                                # invalid amount of parameters
+no_good("yes", true);                       # invalid amount of parameters
+
+function doSomething() {
+    return;
+}
+
+function doSomething() {                    # function redeclared
+    write_to_console "do something else";
+}

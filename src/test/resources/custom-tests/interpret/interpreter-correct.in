@@ -21,7 +21,7 @@ write_to_console cast_to Bool 13;
 write_to_console cast_to Bool 256263;
 
 # Grouping
-write_to_console (add(3 65));
+write_to_console (multiply(13 5));
 
 write_to_console cast_to Number ( cast_to String ( add(3 9) ));
 

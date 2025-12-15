@@ -15,8 +15,10 @@ public class SymbolTable<T> {
     }
 
     public void create(String symbol) {
-        if (symbols.containsKey(symbol))
+        if (symbols.containsKey(symbol)) {
+            System.out.println("redefinition");
             throw new SymbolTableException(symbol + " already exists");
+        }
         symbols.put(symbol, null);
     }
 
@@ -56,10 +58,4 @@ public class SymbolTable<T> {
         }
     }
 
-}
-
-class SymbolTableException extends RuntimeException {
-    public SymbolTableException(String message) {
-        super(message);
-    }
 }

@@ -81,7 +81,7 @@ public class Scanner {
 			scanToken();
 		}
 		tokens.add(new Token(TokenType.EOF, "", null, line));
-
+        
         if (!scanErrors.isEmpty())
             throw new VVPLException(scanErrors, ErrorTypeStrings.SCAN_ERROR);
 
@@ -140,23 +140,12 @@ public class Scanner {
         }
     }
 
-    //////////////////////////////////////////////////////////////////////
-    // helper methods
-    //////////////////////////////////////////////////////////////////////
     
     private void addToken(TokenType type, String lexeme){
         tokens.add(new Token(type, lexeme, null, line));
     }
 
     private void addToken(TokenType type, String lexeme, Double literal){
-        tokens.add(new Token(type, lexeme, literal, line));
-    }
-
-    private void addToken(TokenType type, String lexeme, String literal){
-        tokens.add(new Token(type, lexeme, literal, line));
-    }
-
-    private void addToken(TokenType type, String lexeme, Boolean literal) {
         tokens.add(new Token(type, lexeme, literal, line));
     }
     
@@ -169,8 +158,13 @@ public class Scanner {
 
         while (Character.isDigit(peek()) || peek() == '.'){
             if (peek() == '.') {
-                if (dotOccoured) ;//error
-                else dotOccoured = true;
+                if (dotOccoured) {
+                    error("Multiple decimal points in number", line);//error
+                    return;
+                }
+                else {
+                    dotOccoured = true;
+                }
             } 
             advance();
         }
@@ -186,15 +180,19 @@ public class Scanner {
         boolean newlineOccoured = false;
         int startLine = line;
 
-        while (advance() != '\"' && !isAtEnd()) {
+        while (!isAtEnd() && advance() != '\"') {
             if (peek() == '\n' && !newlineOccoured){
                 newlineOccoured = true;
                 line++;
-            } else if(peek() == '\n' && newlineOccoured) {
+            } else if(peek() == '\n') {
                 error("String spans more than two lines", startLine);
                 break;
             }
             
+        }
+        if (isAtEnd()) {
+            error("Unexpected end-of-file", line);
+            return;
         }
 
         tokens.add(new Token(TokenType.STRING, 
@@ -221,13 +219,6 @@ public class Scanner {
         if (isAtEnd())
             return '\0';
         return inputString.charAt(current);
-    }
-
-    //Maybe delete???
-    private char peekNext() {
-        if (current+1 >= inputString.length())
-            return '\0';
-        return inputString.charAt(current + 1);
     }
 
     private boolean isAtEnd() {

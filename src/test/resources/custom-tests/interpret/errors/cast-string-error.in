@@ -1,1 +1,1 @@
-write_to_console cast_to Number "13a";
+write_to_console cast_to Number "13a";  # invalid string value for cast

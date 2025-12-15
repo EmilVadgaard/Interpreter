@@ -15,6 +15,8 @@ public class CustomTest {
             TestUtil.runTestFiles("src/test/resources/custom-tests/interpret/errors/");
             TestUtil.runTestFiles("src/test/resources/custom-tests/scope-analysis/");
             TestUtil.runTestFiles("src/test/resources/custom-tests/type-analysis/");
+            TestUtil.runTestFiles("src/test/resources/custom-tests/parse/");
+            TestUtil.runTestFiles("src/test/resources/custom-tests/scan/");
         } catch (IOException e) {
             e.printStackTrace();
         }

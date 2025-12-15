@@ -1,2 +1,5 @@
-write_to_console cast_to String true;
-write_to_console cast_to String "I'm still a string";
+cast_to String true;
+cast_to String "I'm still a string";
+
+cast_to Number 3;
+cast_to Bool false;
