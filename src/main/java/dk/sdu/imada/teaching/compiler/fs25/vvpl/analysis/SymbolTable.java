@@ -16,7 +16,6 @@ public class SymbolTable<T> {
 
     public void create(String symbol) {
         if (symbols.containsKey(symbol)) {
-            System.out.println("redefinition");
             throw new SymbolTableException(symbol + " already exists");
         }
         symbols.put(symbol, null);
