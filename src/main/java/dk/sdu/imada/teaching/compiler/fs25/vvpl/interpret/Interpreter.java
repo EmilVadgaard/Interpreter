@@ -1,6 +1,7 @@
 package dk.sdu.imada.teaching.compiler.fs25.vvpl.interpret;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
@@ -68,7 +69,10 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
 
     @Override
     public Object visit(BinaryExpr binary) {
-        Object left = execute(binary.left);
+        Object left = execute(binary.left); 
+        if (binary.right == null)
+            return left;
+        
         Object right = execute(binary.right);
 
         switch (binary.operator.type) {
@@ -120,26 +124,36 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
     @Override
     public Object visit(LiteralExpr literal) {
         Object value = literal.value.literal;
-        return cast(literal.castType.type, value, literal.value.line);  // If castType is not set, cast() catches it in default case
+        if (literal.value.type.equals(TokenType.TRUE))
+            value = true;
+        else if (literal.value.type.equals(TokenType.FALSE))
+            value = false;
+        if (literal.castType != null)
+            return cast(literal.castType.type, value, literal.value.line);  
+        return value;
     }
 
     @Override
     public Object visit(AssignExpr assign) {
         Object exprValue = execute(assign.expr);
-        currentEnvironment.create(assign.identifier.lexeme, exprValue);
+        currentEnvironment.update(assign.identifier.lexeme, exprValue);
         return exprValue;
     }
 
     @Override
     public Object visit(VariableExpr variable) {
         Object value = currentEnvironment.get(variable.identifier.lexeme);
-        return cast(variable.castType.type, value, variable.castType.line); // If castType is not set, cast() catches it in default case
+        if (variable.castType != null)
+            return cast(variable.castType.type, value, variable.castType.line); 
+        return value;
     }
 
     @Override
     public Object visit(GroupingExpr groupingExpr) {
         Object expr = execute(groupingExpr.innerExpr);
-        return cast(groupingExpr.castType.type, expr, groupingExpr.castType.line);  // If castType is not set, cast() catches it in default case
+        if (groupingExpr.castType != null)
+            return cast(groupingExpr.castType.type, expr, groupingExpr.castType.line);  
+        return expr;
     }
 
     private Object cast(TokenType type, Object value, int line) {
@@ -168,9 +182,13 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
     public Object visit(CallExpr callExpr) {
         SymbolTable<Object> oldTable = currentEnvironment;
         Function func = functionBodyTable.get(callExpr.identifier.lexeme);
+        List<Object> argValues = new LinkedList<>();
+        for (int i = 0; i < callExpr.args.size(); i++) {
+            argValues.add(execute(callExpr.args.get(i)));
+        }
         currentEnvironment = new SymbolTable<>();
         for (int i = 0; i < func.argumentNames.size(); i++) {
-            currentEnvironment.create(func.argumentNames.get(i), execute(callExpr.args.get(i)));
+            currentEnvironment.create(func.argumentNames.get(i), argValues.get(i));
         }
         returnValue = null;
         evaluate(func.body);

@@ -155,6 +155,10 @@ public class Scanner {
     private void addToken(TokenType type, String lexeme, String literal){
         tokens.add(new Token(type, lexeme, literal, line));
     }
+
+    private void addToken(TokenType type, String lexeme, Boolean literal) {
+        tokens.add(new Token(type, lexeme, literal, line));
+    }
     
     private char advance() {
         return inputString.charAt(current++);

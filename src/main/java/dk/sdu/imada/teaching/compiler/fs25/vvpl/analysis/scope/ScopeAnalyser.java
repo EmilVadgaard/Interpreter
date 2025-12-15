@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.VVPLException;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.VVPLType;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
@@ -50,16 +52,10 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     public List<String> analyse() {
         for (Stmt stmt : program) {
-            try {
-
-                analyse(stmt);
-            } catch (Exception e) {
-                for (String s : scopeErrors) {
-                    System.out.println(s);
-                }
-                
-            }
+            analyse(stmt);
         }
+        if(!scopeErrors.isEmpty())
+            throw new VVPLException(scopeErrors, ErrorTypeStrings.SCOPE_ERROR);
         return scopeErrors;
     }
 
@@ -151,8 +147,9 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
         if (varDecl.initializer == null) {
             error(symbol + " needs to be initialized", lastReturnSeen);
+        } else {
+            analyse(varDecl.initializer);
         }
-        analyse(varDecl.initializer);
 
         return null;
     }
@@ -206,13 +203,14 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
         String symbol = assign.identifier.lexeme;
         if (!currentScope.contains(symbol))
             error("'" + symbol + "' not declared in scope", assign.identifier.line);
-
         analyse(assign.expr);
         return null;
     }
 
     @Override
     public Void visit(VariableExpr identifier) {
+        if (!currentScope.contains(identifier.identifier.lexeme))
+            error("'" + identifier.identifier.lexeme + "' not declared in scope", identifier.identifier.line);
         return null;
     }
 
@@ -239,7 +237,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     }
 
     private void error(String message, int line) {
-        scopeErrors.add("Error on line " + line + ": " + message);
+        scopeErrors.add("line " + line + ": " + message);
     }
 
 }

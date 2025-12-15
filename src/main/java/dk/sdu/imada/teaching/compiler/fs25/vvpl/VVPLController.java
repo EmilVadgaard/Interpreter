@@ -38,7 +38,10 @@ public class VVPLController {
 
             Interpreter interpreter = new Interpreter(program, functionScanner.getFunctionBodyTable());
             output = interpreter.interpret();
-            
+            for (String s : output) {
+                System.out.println(s);
+            }
+           
             return output;
         } catch (VVPLException e) {
             // Do stuff

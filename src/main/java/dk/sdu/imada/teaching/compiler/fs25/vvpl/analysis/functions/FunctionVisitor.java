@@ -85,40 +85,43 @@ public class FunctionVisitor implements StmtVisitor<Void> {
     public Void visit(FuncDecl funcDecl) {
         currentFunction = funcDecl.identifier.lexeme;
         try {
-            existTable.create(funcDecl.identifier.lexeme, true);
+            existTable.create(currentFunction, true);
         } catch (Exception e) {
-            scopeError("Function with name " + funcDecl.identifier.lexeme + " already declared", funcDecl.identifier.line);
+            scopeError("Function with name " + currentFunction + " already declared", funcDecl.identifier.line);
+            return null;
         }
         
         // Set return type
         typeTable.create(funcDecl.identifier.lexeme);
-        if (funcDecl.type == null) 
-            typeTable.update(funcDecl.identifier.lexeme, VVPLType.VOID);
+        if (funcDecl.type == null)
+            typeTable.update(currentFunction, VVPLType.VOID);
         else
             switch (funcDecl.type.type) {
                 case TokenType.NUMBER_TYPE:
-                    typeTable.update(funcDecl.identifier.lexeme, VVPLType.NUMBER);
+                    typeTable.update(currentFunction, VVPLType.NUMBER);
                     break;
                 case TokenType.STRING_TYPE:
-                    typeTable.update(funcDecl.identifier.lexeme, VVPLType.STRING);
+                    typeTable.update(currentFunction, VVPLType.STRING);
                     break;
                 case TokenType.BOOL_TYPE:
-                    typeTable.update(funcDecl.identifier.lexeme, VVPLType.BOOL);
+                    typeTable.update(currentFunction, VVPLType.BOOL);
+                    break;
+                case null:
+                    typeTable.update(currentFunction, VVPLType.VOID);
                     break;
                     
                 default:
                     // We assume all other parts of the program works, so this shouldn't happen
                     break;
-        }
+            }
 
         // Set params
-        functionBodyTable.create(funcDecl.identifier.lexeme, new Function(funcDecl.body, new LinkedList<String>()));
-        argumentsTable.create(funcDecl.identifier.lexeme, new ArrayList<VVPLType>());
-        if (funcDecl.parameters != null) {
+        functionBodyTable.create(currentFunction, new Function(funcDecl.body, new ArrayList<String>()));
+        argumentsTable.create(currentFunction, new ArrayList<VVPLType>());
+        if (funcDecl.parameters != null)
             for (Stmt param : funcDecl.parameters) {
                 param.accept(this);
             }
-        }
         // 
         return null;
     }
@@ -129,12 +132,16 @@ public class FunctionVisitor implements StmtVisitor<Void> {
         switch (paramStmt.type.type) {
             case TokenType.NUMBER_TYPE:
                 paramType = VVPLType.NUMBER;
+                break;
             case TokenType.STRING_TYPE:
                 paramType = VVPLType.STRING;
+                break;
             case TokenType.BOOL_TYPE:
                 paramType = VVPLType.BOOL;
+                break;
             default:
                 paramType = null;
+                break;
         }
 
         argumentsTable.get(currentFunction).add(paramType);

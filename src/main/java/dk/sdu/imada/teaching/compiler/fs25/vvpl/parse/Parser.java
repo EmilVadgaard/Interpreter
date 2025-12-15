@@ -54,7 +54,7 @@ public class Parser {
             try {
                 statements.add(decl());
             } catch (ParseException e) {
-                parseErrors.add("line " + e.line + e.getMessage());
+                parseErrors.add("line " + e.line + ": " + e.getMessage());
                 synchronize();
             }
         }
@@ -281,9 +281,9 @@ public class Parser {
         //TODO: ret så det ikke skal være en identifier for en function.
         if (peekNext().type.equals(TokenType.LEFT_PAREN)) {
             Token id = peek();
-            consume(TokenType.IDENTIFIER);
+            primary();
             consume(TokenType.LEFT_PAREN);
-            List<Expr> args = null;
+            List<Expr> args = new LinkedList<>();
             if (!peek().type.equals(TokenType.RIGHT_PAREN)){
                 args = arguments();
             }

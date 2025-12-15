@@ -6,6 +6,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
+import dk.sdu.imada.teaching.compiler.fs25.vvpl.VVPLException;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
@@ -64,12 +66,11 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     }
 
     public List<String> analyse() {
-        for (String id : functionTypes.symbols.keySet()) {
-            System.out.println(id);
-        }
         for (Stmt stmt : program) {
             analyse(stmt);
         }
+        if (!typeErrors.isEmpty())
+            throw new VVPLException(typeErrors, ErrorTypeStrings.TYPE_ERROR);
         return typeErrors;
     }
 
@@ -93,6 +94,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
             case TokenType.SUB:
             case TokenType.MULT:
             case TokenType.DIV:
+                return VVPLType.NUMBER;
             case TokenType.LESS:
             case TokenType.LESS_EQUAL:
             case TokenType.GREATER:
@@ -101,24 +103,24 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
                 if (!(left == VVPLType.NUMBER && right == VVPLType.NUMBER))
                     error("Operator '" + binary.operator.lexeme + "' can only be applied to numerical values",
                             binary.operator.line);
-                break;
+                return VVPLType.BOOL;
             case TokenType.AND:
             case TokenType.OR:
                 // Maybe tell which side isn't compatable.
                 if (!(left == VVPLType.NUMBER && right == VVPLType.NUMBER))
                     error("Operator '" + binary.operator.lexeme + "' can only be applied to boolean values (line ",
                             binary.operator.line);
+                return VVPLType.BOOL;
             case TokenType.EQUALS:
             case TokenType.NOT_EQUALS:
                 if (!(left == right))
                     error("Left side (type " + left + ") does not match right side (type" + right
                             + ") of expression (line ", binary.operator.line);
-                break;
+                return VVPLType.BOOL;
 
             default:
-                break;
+                return null;
         }
-        return left;
     }
 
     @Override
@@ -162,7 +164,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     @Override
     public VVPLType visit(VariableExpr identifier) {
         VVPLType castType = null;
-        VVPLType realType = typeConverter.get(identifier.identifier.type);
+        VVPLType realType = currentEnvironment.get(identifier.identifier.lexeme);
         if (identifier.castType != null) {
             castType = typeConverter.get(identifier.castType.type);
         }
@@ -213,9 +215,13 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
                 argumentTypes.add(analyse(arg));
             }
         }
-        // lav 2 strenge, som et tuples for input arguments og expected respektivt.
+        
+        String args = argumentTypes.toString().replace('[', '(').replace(']', ')');
+        String expected = argumentsTable.get(callExpr.identifier.lexeme).toString().replace('[', '(').replace(']', ')') ;
+
+
         for (int i = 0; i < argumentTypes.size(); i++) {
-            if (argumentTypes.get(i) != argumentsTable.get(callExpr.identifier.lexeme).get(i))
+            if (!argumentTypes.get(i).equals(argumentsTable.get(callExpr.identifier.lexeme).get(i)))
                 error("Function " + callExpr.identifier.lexeme + " expects the parameter types " + "", callExpr.identifier.line);
 
         }
@@ -235,7 +241,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     @Override
     public Void visit(ReturnStmt returnStmt) {
         VVPLType returnType = analyse(returnStmt.expr);
-        if (returnType != currentExpectedReturnType) {
+        if (!returnType.equals(currentExpectedReturnType)) {
             error("Return type " + returnType.toString() + ", doesn't match expected return type "
                     + currentExpectedReturnType.toString(), returnStmt.line);
         }
@@ -302,7 +308,10 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
                 analyse(param);
             }
         }
-        
+        if (funcDecl.type == null)
+            currentExpectedReturnType = VVPLType.VOID;
+        else
+            currentExpectedReturnType = typeConverter.get(funcDecl.type.type);
         analyse(funcDecl.body);
         currentEnvironment = oldTable;
         return null;
@@ -315,7 +324,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     }
 
     private void error(String message, int line) {
-        typeErrors.add("line " + line + ", " + message);
+        typeErrors.add("line " + line + ": " + message);
     }
 
 }
