@@ -92,30 +92,32 @@ public class FunctionVisitor implements StmtVisitor<Void> {
         
         // Set return type
         typeTable.create(funcDecl.identifier.lexeme);
-        switch (funcDecl.type.type) {
-            case TokenType.NUMBER_TYPE:
-                typeTable.update(funcDecl.identifier.lexeme, VVPLType.NUMBER);
-                break;
-            case TokenType.STRING_TYPE:
-                typeTable.update(funcDecl.identifier.lexeme, VVPLType.STRING);
-                break;
-            case TokenType.BOOL_TYPE:
-                typeTable.update(funcDecl.identifier.lexeme, VVPLType.BOOL);
-                break;
-            case null:
-                typeTable.update(funcDecl.identifier.lexeme, VVPLType.VOID);
-                break;
-                
-            default:
-                // We assume all other parts of the program works, so this shouldn't happen
-                break;
+        if (funcDecl.type == null) 
+            typeTable.update(funcDecl.identifier.lexeme, VVPLType.VOID);
+        else
+            switch (funcDecl.type.type) {
+                case TokenType.NUMBER_TYPE:
+                    typeTable.update(funcDecl.identifier.lexeme, VVPLType.NUMBER);
+                    break;
+                case TokenType.STRING_TYPE:
+                    typeTable.update(funcDecl.identifier.lexeme, VVPLType.STRING);
+                    break;
+                case TokenType.BOOL_TYPE:
+                    typeTable.update(funcDecl.identifier.lexeme, VVPLType.BOOL);
+                    break;
+                    
+                default:
+                    // We assume all other parts of the program works, so this shouldn't happen
+                    break;
         }
 
         // Set params
         functionBodyTable.create(funcDecl.identifier.lexeme, new Function(funcDecl.body, new LinkedList<String>()));
         argumentsTable.create(funcDecl.identifier.lexeme, new ArrayList<VVPLType>());
-        for (Stmt param : funcDecl.parameters) {
-            param.accept(this);
+        if (funcDecl.parameters != null) {
+            for (Stmt param : funcDecl.parameters) {
+                param.accept(this);
+            }
         }
         // 
         return null;

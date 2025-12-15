@@ -278,6 +278,7 @@ public class Parser {
     }
 
     private Expr call() {
+        //TODO: ret så det ikke skal være en identifier for en function.
         if (peekNext().type.equals(TokenType.LEFT_PAREN)) {
             Token id = peek();
             consume(TokenType.IDENTIFIER);

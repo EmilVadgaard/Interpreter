@@ -50,7 +50,15 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     public List<String> analyse() {
         for (Stmt stmt : program) {
-            analyse(stmt);
+            try {
+
+                analyse(stmt);
+            } catch (Exception e) {
+                for (String s : scopeErrors) {
+                    System.out.println(s);
+                }
+                
+            }
         }
         return scopeErrors;
     }
@@ -124,7 +132,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     @Override
     public Void visit(VarDecl varDecl) {
-        //TODO: Skal initialiseres
+        
         String symbol = varDecl.identifier.lexeme;
         if (isInFunction) {
             try {
@@ -155,8 +163,10 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
             error("Function: '" + funcDecl.identifier + "' declared inside non-global scope", funcDecl.identifier.line);
         SymbolTable<Token> oldScope = currentScope;
         currentScope = new SymbolTable<>();
-        for (Stmt param : funcDecl.parameters) {
-            analyse(param);
+        if (funcDecl.parameters != null) {
+            for (Stmt param : funcDecl.parameters) {
+                analyse(param);
+            }
         }
         isInFunction = true;
         analyse(funcDecl.body);
@@ -175,7 +185,8 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     @Override
     public Void visit(BinaryExpr binary) {
         analyse(binary.left);
-        analyse(binary.right);
+        if (binary.right != null)
+            analyse(binary.right);
         return null;
     }
 

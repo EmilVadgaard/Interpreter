@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class SymbolTable<T> {
-    private Map<String, T> symbols = new HashMap<>();
+    public Map<String, T> symbols = new HashMap<>();
     public SymbolTable<T> outer = null;
 
     public SymbolTable() {

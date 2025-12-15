@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions.FunctionVisitor;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.TokenType;
@@ -58,12 +57,16 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         typeConverter.put(null, VVPLType.VOID);
     }
 
-    public TypeAnalyser(List<Stmt> program, SymbolTable<List<VVPLType>> argumentsTable) {
+    public TypeAnalyser(List<Stmt> program, SymbolTable<VVPLType> functionTypes,  SymbolTable<List<VVPLType>> argumentsTable) {
         this.program = program;
+        this.functionTypes = functionTypes;
         this.argumentsTable = argumentsTable;
     }
 
     public List<String> analyse() {
+        for (String id : functionTypes.symbols.keySet()) {
+            System.out.println(id);
+        }
         for (Stmt stmt : program) {
             analyse(stmt);
         }
@@ -81,6 +84,8 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     @Override
     public VVPLType visit(BinaryExpr binary) {
         VVPLType left = analyse(binary.left);
+        if (binary.right == null)
+            return left;
         VVPLType right = analyse(binary.right);
 
         switch (binary.operator.type) {
@@ -172,7 +177,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     @Override
     public VVPLType visit(GroupingExpr groupingExpr) {
         VVPLType castType = null;
-        VVPLType realType = typeConverter.get(analyse(groupingExpr.innerExpr));
+        VVPLType realType = analyse(groupingExpr.innerExpr);
         if (groupingExpr.castType != null) {
             castType = typeConverter.get(groupingExpr.castType.type);
         }
@@ -203,8 +208,10 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     public VVPLType visit(CallExpr callExpr) {
         VVPLType returnType = functionTypes.get(callExpr.identifier.lexeme);
         List<VVPLType> argumentTypes = new ArrayList<>();
-        for (Expr arg : callExpr.args) {
-            argumentTypes.add(analyse(arg));
+        if (callExpr.args != null) {
+            for (Expr arg : callExpr.args) {
+                argumentTypes.add(analyse(arg));
+            }
         }
         // lav 2 strenge, som et tuples for input arguments og expected respektivt.
         for (int i = 0; i < argumentTypes.size(); i++) {
@@ -275,7 +282,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     @Override
     public Void visit(VarDecl varDecl) {
-        VVPLType varType = typeConverter.get(varDecl.type);
+        VVPLType varType = typeConverter.get(varDecl.type.type);
         currentEnvironment.create(varDecl.identifier.lexeme, varType);
         
         if (varDecl.initializer != null) {
@@ -290,8 +297,10 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     public Void visit(FuncDecl funcDecl) {
         SymbolTable<VVPLType> oldTable = currentEnvironment;
         currentEnvironment = new SymbolTable<>();
-        for (Stmt param : funcDecl.parameters) {
-            analyse(param);
+        if (funcDecl.parameters != null) {
+            for (Stmt param : funcDecl.parameters) {
+                analyse(param);
+            }
         }
         
         analyse(funcDecl.body);
@@ -301,12 +310,12 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     @Override
     public Void visit(ParamStmt paramStmt) {
-        currentEnvironment.create(paramStmt.identifier.lexeme, typeConverter.get(paramStmt.type));
+        currentEnvironment.create(paramStmt.identifier.lexeme, typeConverter.get(paramStmt.type.type));
         return null;
     }
 
     private void error(String message, int line) {
-        typeErrors.add("Error on line " + line + ": " + message);
+        typeErrors.add("line " + line + ", " + message);
     }
 
 }
