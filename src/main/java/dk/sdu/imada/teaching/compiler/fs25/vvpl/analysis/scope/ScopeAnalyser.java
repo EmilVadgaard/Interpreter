@@ -7,7 +7,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ErrorTypeStrings;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.VVPLException;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTableException;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.type.VVPLType;
@@ -72,9 +71,6 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
                 matcher.find();
                 return Integer.parseInt(matcher.group());
             }));
-        }
-        for (String string : scopeErrors) {
-            System.out.println(string);
         }
         return scopeErrors;
     }

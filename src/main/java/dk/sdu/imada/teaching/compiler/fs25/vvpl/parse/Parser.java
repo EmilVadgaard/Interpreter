@@ -61,6 +61,10 @@ public class Parser {
 
         consume(TokenType.EOF);
 
+        for (String string : parseErrors) {
+            System.out.println(string);
+        }
+
         if (!parseErrors.isEmpty()) {
             throw new VVPLException(parseErrors, ErrorTypeStrings.PARSE_ERROR);
         } else {
@@ -399,14 +403,13 @@ public class Parser {
         return new ReturnStmt(expr, line);
     }
 
-    private void consume(TokenType t) throws RuntimeException {
+    private void consume(TokenType t) {
         Token currentToken = tokens.get(current);
         if (t.equals(currentToken.type)) {
             current++;
             return;
         }
-        
-        // Temporary solution
+
         throw new ParseException(
                 "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString(),
                 currentToken.line);
