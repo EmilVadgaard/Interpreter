@@ -1,2 +1,3 @@
 variable d has_type Number is .1;
 write_to_console d;
+false;

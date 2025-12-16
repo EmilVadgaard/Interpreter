@@ -15,14 +15,14 @@ public class SymbolTable<T> {
     }
 
     public void create(String symbol) {
-        if (symbols.containsKey(symbol)) {
+        if (this.contains(symbol)) {
             throw new SymbolTableException(symbol + " already exists");
         }
         symbols.put(symbol, null);
     }
 
     public void create(String symbol, T value) {
-        if (symbols.containsKey(symbol))
+        if (this.contains(symbol))
             throw new SymbolTableException(symbol + " already exists");
         symbols.put(symbol, value);
     }

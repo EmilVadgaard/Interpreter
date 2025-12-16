@@ -73,6 +73,9 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
                 return Integer.parseInt(matcher.group());
             }));
         }
+        for (String string : scopeErrors) {
+            System.out.println(string);
+        }
         return scopeErrors;
     }
 
@@ -159,7 +162,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
             currentScope.create(symbol, varDecl.identifier);
         } catch (SymbolTableException e) {
             Token foundSymbol = currentScope.get(symbol);
-            scopeError(symbol + " already declared in scope on line: " + foundSymbol.line, varDecl.identifier.line);
+            scopeError("'" + symbol + "' already declared in scope on line: " + foundSymbol.line, varDecl.identifier.line);
         }
 
         if (varDecl.initializer == null) {
