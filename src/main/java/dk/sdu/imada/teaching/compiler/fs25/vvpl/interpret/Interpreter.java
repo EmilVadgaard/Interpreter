@@ -81,10 +81,7 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
             case SUB:
                 return (Double) left - (Double) right;
             case DIV:
-                if ( ((Double) right).equals(Double.valueOf(0)))
-                    throw new InterpretationError("Division by zero", binary.operator.line);
-                else
-                    return (Double) left / (Double) right;
+                return (Double) left / (Double) right;
             case MULT:
                 return (Double) left * (Double) right;
             case LESS:

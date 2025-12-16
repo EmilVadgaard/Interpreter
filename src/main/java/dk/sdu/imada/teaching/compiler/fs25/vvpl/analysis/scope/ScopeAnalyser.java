@@ -182,15 +182,11 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
                 analyse(param);
             }
         }
-        /*
-         * if (funcDecl.type != null) {
-         * isInFunctionWithReturnType = true;
-         * }
-         */
+
         isInFunction = true;
         analyse(funcDecl.body);
         isInFunction = false;
-        /* isInFunctionWithReturnType = false; */
+
         currentScope = oldScope;
 
         return null;
@@ -246,7 +242,8 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     @Override
     public Void visit(CallExpr callExpr) {
         if (!(callExpr.identifier instanceof VariableExpr)) {
-            scopeError("Expected identifier as name for function call", callExpr.line);
+            scopeError("Function does not exist in scope", callExpr.line);
+            return null;
         }
         VariableExpr funcIdentifier = (VariableExpr) callExpr.identifier;
         if (!existsTable.contains(funcIdentifier.identifier.lexeme)) {

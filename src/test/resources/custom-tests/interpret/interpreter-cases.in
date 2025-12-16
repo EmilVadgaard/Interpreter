@@ -1,0 +1,10 @@
+variable MAX_VALUE has_type Number is 10;
+
+function global(x has_type Number) {
+    x is subtract(x 4);
+    write_to_console x;
+}
+
+global(MAX_VALUE);              # use global variable as argument
+
+write_to_console MAX_VALUE;     # global variable's value is unchanged

@@ -1,3 +1,6 @@
 variable d has_type Number is .1;
 write_to_console d;
 false;
+
+variable x has_type Number is 0;    # how does 0 work
+write_to_console x;

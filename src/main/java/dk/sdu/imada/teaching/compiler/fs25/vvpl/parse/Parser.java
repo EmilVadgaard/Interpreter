@@ -61,10 +61,6 @@ public class Parser {
 
         consume(TokenType.EOF);
 
-        for (String string : parseErrors) {
-            System.out.println(string);
-        }
-
         if (!parseErrors.isEmpty()) {
             throw new VVPLException(parseErrors, ErrorTypeStrings.PARSE_ERROR);
         } else {
@@ -281,19 +277,18 @@ public class Parser {
     }
 
     private Expr call() {
-        // TODO: ret så det ikke skal være en identifier for en function.
-        if (peekNext().type.equals(TokenType.LEFT_PAREN)) {
+        Expr primary = primary();
+        if (peek().type.equals(TokenType.LEFT_PAREN)) {
             int line = peek().line;
-            Expr id = primary();
             consume(TokenType.LEFT_PAREN);
             List<Expr> args = new LinkedList<>();
             if (!peek().type.equals(TokenType.RIGHT_PAREN)) {
                 args = arguments();
             }
             consume(TokenType.RIGHT_PAREN);
-            return new CallExpr(id, args, line);
+            return new CallExpr(primary, args, line);
         } else {
-            return primary();
+            return primary;
         }
     }
 

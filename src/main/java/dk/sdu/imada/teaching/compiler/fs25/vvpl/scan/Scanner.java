@@ -154,18 +154,29 @@ public class Scanner {
     }
 
     private void number(boolean startDot){
-        boolean dotOccoured = startDot;
+        boolean dotOccured = startDot;
+        boolean eOccurred = false;
 
-        while (Character.isDigit(peek()) || peek() == '.'){
+        while (Character.isDigit(peek()) || peek() == '.' || Character.toLowerCase(peek()) == 'e') {
             if (peek() == '.') {
-                if (dotOccoured) {
+                if (dotOccured) {
                     error("Multiple decimal points in number", line);//error
                     return;
+                } else {
+                    dotOccured = true;
                 }
-                else {
-                    dotOccoured = true;
+            }
+            if (Character.toLowerCase(peek()) == 'e') {
+                if (!dotOccured) {
+                    error("Exponent before decimal point in number", line);
+                    return;
+                } else if (eOccurred) {
+                    error("Multiple exponents in number", line);
+                    return;
+                } else {
+                    eOccurred = true;
                 }
-            } 
+            }
             advance();
         }
 
