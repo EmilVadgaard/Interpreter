@@ -2,7 +2,6 @@ package dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.functions;
 
 import java.util.List;
 
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.analysis.SymbolTable;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Stmt;
 
 public class Function {

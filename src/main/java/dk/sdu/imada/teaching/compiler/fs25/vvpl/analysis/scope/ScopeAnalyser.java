@@ -245,16 +245,20 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
 
     @Override
     public Void visit(CallExpr callExpr) {
-        if (!existsTable.contains(callExpr.identifier.lexeme)) {
-            scopeError("Function " + callExpr.identifier.lexeme + " is not declared", callExpr.identifier.line);
+        if (!(callExpr.identifier instanceof VariableExpr)) {
+            scopeError("Expected identifier as name for function call", callExpr.line);
+        }
+        VariableExpr funcIdentifier = (VariableExpr) callExpr.identifier;
+        if (!existsTable.contains(funcIdentifier.identifier.lexeme)) {
+            scopeError("Function " + funcIdentifier.identifier.lexeme + " is not declared", funcIdentifier.identifier.line);
             return null;
         }
-        int functionArgAmount = argumentTable.get(callExpr.identifier.lexeme).size();
+        int functionArgAmount = argumentTable.get(funcIdentifier.identifier.lexeme).size();
         if (callExpr.args.size() != functionArgAmount) {
             String wasOrWere = callExpr.args.size() == 1 ? "was" : "were"; // yay grammar
-            functionError("Function " + callExpr.identifier.lexeme + " requires " + functionArgAmount
+            functionError("Function " + funcIdentifier.identifier.lexeme + " requires " + functionArgAmount
                     + " arguments, but " + callExpr.args.size() + " " + wasOrWere + " provided",
-                    callExpr.identifier.line);
+                    funcIdentifier.identifier.line);
         }
         for (Expr expr : callExpr.args) {
             analyse(expr);

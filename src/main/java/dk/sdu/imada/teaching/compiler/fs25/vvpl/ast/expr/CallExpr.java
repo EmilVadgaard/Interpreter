@@ -4,15 +4,16 @@ import java.util.List;
 
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.Expr;
 import dk.sdu.imada.teaching.compiler.fs25.vvpl.ast.visitors.ExprVisitor;
-import dk.sdu.imada.teaching.compiler.fs25.vvpl.scan.Token;
 
 public class CallExpr extends Expr {
-    public final Token identifier;
+    public final Expr identifier;
     public final List<Expr> args;
+    public final int line;
     
-    public CallExpr(Token id, List<Expr> args) {
+    public CallExpr(Expr id, List<Expr> args, int line) {
         this.identifier = id;
         this.args = args;
+        this.line = line;
     }
 
     public <T> T accept(ExprVisitor<T> visitor) {

@@ -213,7 +213,8 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
 
     @Override
     public VVPLType visit(CallExpr callExpr) {
-        VVPLType returnType = functionTypes.get(callExpr.identifier.lexeme);
+        VariableExpr funcIdentifier = (VariableExpr) callExpr.identifier;
+        VVPLType returnType = functionTypes.get(funcIdentifier.identifier.lexeme);
         List<VVPLType> argumentTypes = new ArrayList<>();
 
         for (Expr arg : callExpr.args) {
@@ -221,11 +222,11 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         }
         
         String args = argumentTypes.toString().replace('[', '(').replace(']', ')');
-        String expected = argumentsTable.get(callExpr.identifier.lexeme).toString().replace('[', '(').replace(']', ')') ;
+        String expected = argumentsTable.get(funcIdentifier.identifier.lexeme).toString().replace('[', '(').replace(']', ')') ;
 
         for (int i = 0; i < argumentTypes.size(); i++) {
-            if (!argumentTypes.get(i).equals(argumentsTable.get(callExpr.identifier.lexeme).get(i)))
-                error("Function '" + callExpr.identifier.lexeme + "' expects the parameter types: " + expected + " but got: " + args, callExpr.identifier.line);
+            if (!argumentTypes.get(i).equals(argumentsTable.get(funcIdentifier.identifier.lexeme).get(i)))
+                error("Function '" + funcIdentifier.identifier.lexeme + "' expects the parameter types: " + expected + " but got: " + args, funcIdentifier.identifier.line);
 
         }
 

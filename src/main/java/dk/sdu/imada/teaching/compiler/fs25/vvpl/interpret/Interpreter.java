@@ -184,7 +184,7 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
     @Override
     public Object visit(CallExpr callExpr) {
         SymbolTable<Object> oldTable = currentEnvironment;
-        Function func = functionBodyTable.get(callExpr.identifier.lexeme);
+        Function func = functionBodyTable.get( ((VariableExpr) callExpr.identifier).identifier.lexeme);
         List<Object> argValues = new LinkedList<>();
         for (int i = 0; i < callExpr.args.size(); i++) {
             argValues.add(execute(callExpr.args.get(i)));
