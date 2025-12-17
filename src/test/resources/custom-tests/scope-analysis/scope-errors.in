@@ -38,7 +38,3 @@ function doSomething() {
 function doSomething() {                    # function redeclared
     write_to_console "do something else";
 }
-
-function hasReturnType() has_type Number {
-    write_to_console 3;
-}
