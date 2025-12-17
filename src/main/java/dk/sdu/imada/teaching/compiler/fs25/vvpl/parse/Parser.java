@@ -61,10 +61,6 @@ public class Parser {
 
         consume(TokenType.EOF);
 
-        for (String string : parseErrors) {
-            System.out.println(string);
-        }
-
         if (!parseErrors.isEmpty()) {
             throw new VVPLException(parseErrors, ErrorTypeStrings.PARSE_ERROR);
         } else {

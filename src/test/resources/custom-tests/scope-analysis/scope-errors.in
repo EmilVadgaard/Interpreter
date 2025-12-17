@@ -1,13 +1,3 @@
-function no_good() {
-    variable a has_type Number is 3;
-    if (a LESS 3) {
-        return;
-        if (a GREATER 3) {                  # unreachable code
-            return;
-        }
-    }
-}
-
 return 3;                                   # return outside of function
 variable a has_type String is "a";
 variable a has_type String is "b";          # redefinition
@@ -28,13 +18,30 @@ function outerFunc() {
 
 innerFunc();                                # undefined function called
 
-no_good(44);                                # invalid amount of parameters
-no_good("yes", true);                       # invalid amount of parameters
+outerFunc(44);                                # invalid amount of parameters
+outerFunc("yes", true);                       # invalid amount of parameters
 
 function doSomething() {
     return;
 }
 
-function doSomething() {                    # function redeclared
+function doSomething() {                        # function redeclared
     write_to_console "do something else";
+}
+
+function returnsSomething() has_type Number {   # does not actually return a number
+    write_to_console 5;
+}
+
+function alsoReturnsSomething(x has_type Number) has_type Bool {
+    if (x GREATER 5) {
+        return true;                            # only returns in the if statement
+    }
+}
+
+function actuallyReturns() has_type String {    # returns in all branches
+    if (true)
+        return "yes";
+    else
+        return "false";
 }

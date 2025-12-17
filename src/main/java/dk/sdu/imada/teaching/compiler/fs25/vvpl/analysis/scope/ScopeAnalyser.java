@@ -38,11 +38,15 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     SymbolTable<Boolean> existsTable;
     SymbolTable<List<VVPLType>> argumentTable;
     List<String> functionScopeErrors;
-    boolean isReturnSeen = false;
-    int lastReturnSeen = -1;
-    boolean isInFunction = false;
-    /* boolean isInFunctionWithReturnType = false; */
 
+
+    boolean isReturnSeen = false;
+    boolean isReturnSeenInBranch = false;
+    boolean isInFunction = false;
+    boolean isInFunctionWithReturnType = false;
+
+    int lastReturnSeen = -1;    // purely for error messages
+    
     List<Stmt> program;
 
     List<String> scopeErrors = new LinkedList<>();
@@ -72,6 +76,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
                 return Integer.parseInt(matcher.group());
             }));
         }
+
         return scopeErrors;
     }
 
@@ -91,12 +96,12 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     public Void visit(BlockStmt blockStmt) {
         SymbolTable<Token> oldScope = currentScope;
         currentScope = new SymbolTable<Token>(oldScope);
+
         for (Stmt stmt : blockStmt.stmts) {
             analyse(stmt);
         }
 
         currentScope = oldScope;
-        isReturnSeen = false;
 
         return null;
     }
@@ -108,7 +113,8 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
             scopeError("Return statement exists outside of function", returnStmt.line);
             return null;
         }
-
+        
+        isReturnSeenInBranch = true;
         isReturnSeen = true;
         if (returnStmt.expr != null)
             analyse(returnStmt.expr);
@@ -119,9 +125,27 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     @Override
     public Void visit(IfStmt ifStmt) {
         analyse(ifStmt.condition);
-        analyse(ifStmt.thenBranch);
-        if (ifStmt.elseBranch != null)
-            analyse(ifStmt.elseBranch);
+        if (isInFunction) {
+            boolean returnInIfBranch = false;
+            boolean returnInElseBranch = false;
+
+            isReturnSeenInBranch = false;
+            analyse(ifStmt.thenBranch);
+            isReturnSeen = false;   // make sure else branch can be analysed
+            returnInIfBranch = isReturnSeenInBranch;
+
+            isReturnSeenInBranch = false;
+            if (ifStmt.elseBranch != null) {
+                analyse(ifStmt.elseBranch);
+            }
+            returnInElseBranch = isReturnSeenInBranch;
+
+            isReturnSeen = returnInIfBranch && returnInElseBranch ? true : false;
+        } else {
+            analyse(ifStmt.thenBranch);
+            if (ifStmt.elseBranch != null) 
+                analyse(ifStmt.elseBranch);
+        }
 
         return null;
     }
@@ -137,6 +161,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     public Void visit(WhileStmt whileStmt) {
         analyse(whileStmt.condition);
         analyse(whileStmt.body);
+        isReturnSeen = false;   // after the while body the code could still be reachable
 
         return null;
     }
@@ -179,15 +204,18 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
                 analyse(param);
             }
         }
-        /*
-         * if (funcDecl.type != null) {
-         * isInFunctionWithReturnType = true;
-         * }
-         */
+        
+        if (funcDecl.type != null) {
+            isInFunctionWithReturnType = true;
+        }
+        
         isInFunction = true;
         analyse(funcDecl.body);
+        if (isInFunctionWithReturnType && !isReturnSeen)
+            scopeError("No return statement seen in function '" + funcDecl.identifier.lexeme + "' which expects a return value", funcDecl.line);
+        isReturnSeen = false;
         isInFunction = false;
-        /* isInFunctionWithReturnType = false; */
+        isInFunctionWithReturnType = false;
         currentScope = oldScope;
 
         return null;
