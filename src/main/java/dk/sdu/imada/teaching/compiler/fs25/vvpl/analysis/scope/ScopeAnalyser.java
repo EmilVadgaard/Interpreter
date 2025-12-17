@@ -94,10 +94,7 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
         for (Stmt stmt : blockStmt.stmts) {
             analyse(stmt);
         }
-        /*
-         * if (!isReturnSeen && isInFunctionWithReturnType)
-         * error("No return statement in non-void function", blockStmt.line);
-         */
+
         currentScope = oldScope;
         isReturnSeen = false;
 
@@ -246,7 +243,8 @@ public class ScopeAnalyser implements ExprVisitor<Void>, StmtVisitor<Void> {
     @Override
     public Void visit(CallExpr callExpr) {
         if (!(callExpr.identifier instanceof VariableExpr)) {
-            scopeError("Expected identifier as name for function call", callExpr.line);
+            scopeError("Function does not exist", callExpr.line);
+            return null;
         }
         VariableExpr funcIdentifier = (VariableExpr) callExpr.identifier;
         if (!existsTable.contains(funcIdentifier.identifier.lexeme)) {

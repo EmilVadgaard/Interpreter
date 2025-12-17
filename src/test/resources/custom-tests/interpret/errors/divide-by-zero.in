@@ -1,1 +1,0 @@
-write_to_console divide(1337 0);    # divide by 0

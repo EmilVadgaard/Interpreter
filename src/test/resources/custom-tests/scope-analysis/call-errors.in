@@ -1,0 +1,14 @@
+function func() {
+    write_to_console "func called";
+}
+
+"func"();
+
+true();
+
+5();
+
+(5)();
+
+variable x has_type Number is 13;
+(cast_to Bool (divide( add(x 10) 0)))("some argument");
