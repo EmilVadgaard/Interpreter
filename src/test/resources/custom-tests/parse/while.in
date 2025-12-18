@@ -1,0 +1,8 @@
+loop_while ()           # missing condition
+    do_something();
+
+loop_while (true) 
+    ;                   # invalid while-body
+
+
+loop_while (true)       # missing while-body 

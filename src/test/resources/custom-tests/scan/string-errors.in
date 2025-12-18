@@ -1,0 +1,19 @@
+# Valid strings
+"";
+" ";
+"1";
+"true";
+"the quick brown fox jumped over the lazy dog";
+";                                              # closed on the next line
+""";                                            
+" 12 ab;                                        # also closed on the next line
+"this string                                    # all treated as identifiers
+spans too many
+
+# Invalid strings
+" this string                                   # string is not closed within two lines
+spans too many
+lines";
+"                                               # added so the previous string closes
+
+"this string is never closed                    # string is cut off by end-of-file

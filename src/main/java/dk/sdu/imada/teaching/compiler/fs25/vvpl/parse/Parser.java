@@ -99,7 +99,6 @@ public class Parser {
             }
             if (!syncPointFound)
                 current++;
-            
         }
     }
 
@@ -159,7 +158,7 @@ public class Parser {
 
     private Stmt statement() {
         if (peek().type == TokenType.EOF)
-            throw new ParseException("Unexpected end-of-file", peek().line-1);
+            throw new ParseException("Unexpected end-of-file", peek().line - 1);
         switch (peek().type) {
             case TokenType.IF:
                 return ifStatement();
@@ -178,7 +177,7 @@ public class Parser {
 
     private Expr expression() {
         if (peek().type == TokenType.EOF)
-                throw new ParseException("Unexpected end-of-file", peek().line-1);
+            throw new ParseException("Unexpected end-of-file", peek().line - 1);
         if (peekNext().type.equals(TokenType.ASSIGN)) {
             Token id = peek();
             consume(TokenType.IDENTIFIER);
@@ -317,10 +316,15 @@ public class Parser {
             Token id = peek();
             consume(TokenType.IDENTIFIER);
             return new VariableExpr(id, newType);
-        } else {
+        } else if (peek().type.equals(TokenType.STRING)
+                || peek().type.equals(TokenType.NUMBER)
+                || peek().type.equals(TokenType.TRUE)
+                || peek().type.equals(TokenType.FALSE)) {
             Token lit = peek();
             consumeLiterals();
             return new LiteralExpr(lit, newType);
+        } else {
+            throw new ParseException("Unrecognized token, expected expression but got: " + peek().type, peek().line);
         }
     }
 
@@ -335,7 +339,7 @@ public class Parser {
         int line = peek().line;
         List<Stmt> blockStatements = new ArrayList<>();
         consume(TokenType.LEFT_BRACE);
-        while (!peek().type.equals(TokenType.RIGHT_BRACE)) {
+        while (!isAtEnd() && !peek().type.equals(TokenType.RIGHT_BRACE)) {
             try {
                 blockStatements.add(decl());
             } catch (ParseException e) {
@@ -399,19 +403,25 @@ public class Parser {
     }
 
     private void consume(TokenType t) {
-        Token currentToken = tokens.get(current);
+        Token currentToken = peek();
         if (t.equals(currentToken.type)) {
             current++;
             return;
         }
 
-        throw new ParseException(
-                "Unrecognized token, expected: " + t.toString() + " got: " + tokens.get(current).type.toString(),
-                currentToken.line);
+        if (currentToken.type.equals(TokenType.EOF)) {
+            throw new ParseException(
+                    "Unrecognized token, expected: " + t.toString() + " got: " + peek().type.toString(),
+                    currentToken.line - 1);
+        } else {
+            throw new ParseException(
+                    "Unrecognized token, expected: " + t.toString() + " got: " + peek().type.toString(),
+                    currentToken.line);
+        }
     }
 
     private boolean consumeIf(TokenType t) {
-        Token currentToken = tokens.get(current);
+        Token currentToken = peek();
         if (t.equals(currentToken.type)) {
             current++;
             return true;
@@ -421,51 +431,50 @@ public class Parser {
     }
 
     private boolean consumeTypes() {
-        if (tokens.get(current).type.equals(TokenType.BOOL_TYPE)) {
+        if (peek().type.equals(TokenType.BOOL_TYPE)) {
             current++;
             return true;
         }
-        if (tokens.get(current).type.equals(TokenType.NUMBER_TYPE)) {
+        if (peek().type.equals(TokenType.NUMBER_TYPE)) {
             current++;
             return true;
         }
-        if (tokens.get(current).type.equals(TokenType.STRING_TYPE)) {
+        if (peek().type.equals(TokenType.STRING_TYPE)) {
             current++;
             return true;
         }
 
-        // Temporary solution
         throw new ParseException(
-                "Unrecognized token, expected TYPE" + " got: " + tokens.get(current).type.toString(),
-                tokens.get(current).line);
+                "Unrecognized token, expected TYPE" + " got: " + peek().type.toString(),
+                peek().line);
     }
 
     private boolean consumeOperators() {
-        if (tokens.get(current).type.equals(TokenType.PLUS)) {
+        if (peek().type.equals(TokenType.PLUS)) {
             current++;
             return true;
         }
-        if (tokens.get(current).type.equals(TokenType.SUB)) {
+        if (peek().type.equals(TokenType.SUB)) {
             current++;
             return true;
         }
-        if (tokens.get(current).type.equals(TokenType.DIV)) {
+        if (peek().type.equals(TokenType.DIV)) {
             current++;
             return true;
         }
-        if (tokens.get(current).type.equals(TokenType.MULT)) {
+        if (peek().type.equals(TokenType.MULT)) {
             current++;
             return true;
         }
 
         // This should not happen
         throw new ParseException(
-                "Unrecognized token, expected arithmetic operator, but got: " + tokens.get(current).type.toString(),
-                tokens.get(current).line);
+                "Unrecognized token, expected arithmetic operator, but got: " + peek().type.toString(),
+                peek().line);
     }
 
     private boolean consumeLiterals() {
-        Token currentToken = tokens.get(current);
+        Token currentToken = peek();
         if (currentToken.type.equals(TokenType.STRING)) {
             current++;
             return true;
@@ -482,9 +491,9 @@ public class Parser {
             current++;
             return true;
         }
-        // Temporary solution
+
         throw new ParseException(
-                "Unrecognized token, expected LITERAL " + "got: " + tokens.get(current).type.toString(),
+                "Unrecognized token, expected LITERAL " + "got: " + peek().type.toString(),
                 currentToken.line);
     }
 

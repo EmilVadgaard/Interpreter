@@ -1,0 +1,12 @@
+if (true)
+                                        # missing then-branch
+else
+    do_something();
+
+if (true)
+    ;                                   # invalid then-branch
+
+if ()                                   # missing condition
+    do_something();
+
+if (false)                              # missing then-branch

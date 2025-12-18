@@ -1,3 +1,0 @@
-variable n has_type Number is 3.1.4;    # too many decimal points
-
-variable s has_type String is "         # string unclosed with eof

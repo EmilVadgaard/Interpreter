@@ -1,0 +1,25 @@
+a is ;                                  # error
+b is 1;                                 # no cascading error
+
+variable c has_type String String;  
+variable d has_type Number is ,;        # already synchronized, not ignored
+
+{
+    a is ;                              # error in block
+    b is 1;                             # not ignored
+
+    variable c has_type String String;  
+    variable d has_type Number is ,;    # already synchronized, not ignored
+}
+x GREATER GREATER y;                    # also synchronized, not ignored
+
+loop_while () {                         # no expression in while condition
+    do_something();                     # already synchronized, not ignored
+}
+
+}                                       # extra dangling right brace
+a is "hello";                           # already synchronized, not ignored
+
+a is ;                                  # missing semicolon
+if (true)                               # synchronized on statement start
+    do_something();

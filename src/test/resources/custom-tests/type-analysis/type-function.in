@@ -1,0 +1,15 @@
+function numberFunc() has_type Number {
+    return 13;
+}
+
+variable x has_type String is numberFunc();     # incompatible return type
+
+function hasParameters(x has_type Number, y has_type String, z has_type Bool) {
+    write_to_console "all types match";
+}
+
+hasParameters(2, 4, 12);                        # wrong argument types
+
+function stringFunc() has_type String {
+    return 13;                                  # wrong return type
+}

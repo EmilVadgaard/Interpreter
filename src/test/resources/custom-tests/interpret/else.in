@@ -1,18 +1,18 @@
 if (true) 
     if (false)
-        write_to_console "no writy";
+        write_to_console "no print";
     else
-        write_to_console "nested writy";    # should write because the inner if-statement is one single statement
+        write_to_console "nested print";        # should write because the inner if-statement is one single statement
 
 if (false)
     if (true)
-        write_to_console "no writy";
+        write_to_console "no print";
 else
-    write_to_console "still no writy";      # should not write because it is part of the inner if statement
+    write_to_console "still not printing";      # should not write because it is part of the inner if statement
 
 if (false) {
     if (true)
         write_to_console "still nothing";
 }
 else 
-    write_to_console "now writy";           # the brackets separate the if statements 
+    write_to_console "now prints";              # the brackets separate the if statements 

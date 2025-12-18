@@ -1,5 +1,23 @@
-cast_to String true;
-cast_to String "I'm still a string";
+# Valid type casts
+cast_to String "I'm still a string";        # String -> String
+cast_to Number 3;                           # Number -> Number
+cast_to Bool true;                          # Bool   -> Bool
 
-cast_to Number 3;
-cast_to Bool false;
+cast_to String true;                        # Bool   -> String
+cast_to Number "13";                        # String -> Number
+variable x has_type Number is 13;
+cast_to Bool x;                             # Number -> Bool
+cast_to String 42;                          # Number -> String
+
+cast_to Bool (cast_to Number "13");         # String -> Number -> Bool
+
+function func() has_type Number {
+    return 13;
+}
+
+cast_to Bool (func());                      # Number -> Bool
+
+# Invalid type casts
+cast_to Number true;                        # Bool   -> Number (not allowed)
+cast_to Bool "true";                        # String -> Bool   (not allowed)
+cast_to Bool 13;                            # Does not make sense to type cast literal number

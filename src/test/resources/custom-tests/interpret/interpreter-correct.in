@@ -17,8 +17,10 @@ write_to_console false OR false;
 write_to_console true OR true;
 
 # Cast
-write_to_console cast_to Bool 13;
-write_to_console cast_to Bool 256263;
+variable x has_type Number is 13;
+write_to_console cast_to Bool x;
+x is 256253;
+write_to_console cast_to Bool x;
 
 # Grouping
 write_to_console (multiply(13 5));
@@ -36,3 +38,4 @@ function lucky() {
 write_to_console NOT true;
 write_to_console NOT false;
 write_to_console -13;
+write_to_console --13;

@@ -3,15 +3,15 @@ write_to_console d;
 false;
 write_to_console divide(1 0);
 
-variable MAX_VALUE has_type Number is 10;
+{}
+
+variable GLOBAL_VALUE has_type Number is 10;
 
 function global(x has_type Number) {
     x is subtract(x 4);
     write_to_console x;
 }
 
-global(MAX_VALUE);              # use global variable as argument
+global(GLOBAL_VALUE);              # use global variable as argument
 
-write_to_console MAX_VALUE;     # global variable's value is unchanged
-
-write_to_console 0;             # how does 0 look
+write_to_console GLOBAL_VALUE;     # global variable's value is unchanged (call by value)

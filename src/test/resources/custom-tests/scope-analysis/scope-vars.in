@@ -1,0 +1,8 @@
+variable x has_type Number is 1;
+variable x has_type Number is 2;        # redeclaration
+
+x is add(y 1);                          # y not declared
+y is 42;                                # y still not declared
+
+variable z has_type Number;             # no initializer
+z is 1000;                              # this is valid because z is declared (just not correctly)

@@ -1,0 +1,61 @@
+# Valid function declarations
+function func() {
+}
+
+function func() has_type Number {
+}
+
+function func() has_type String {
+}
+
+function func() has_type Bool {
+}
+
+function func(x has_type Number) {
+}
+
+function func(x has_type Number, y has_type String) {
+}
+
+function func() {
+    write_to_console "Hello World!";
+}
+
+# Invalid function declarations
+def func() {                                            # not using proper function keyword   
+}
+
+function has_type Number func() {                       # return type in wrong place
+}
+
+function func()
+    write_to_console "Hello World!";                    # not a block statement
+
+function func {                                         # no parentheses after identifier
+}
+
+function func(x, y) {                                   # no type for parameters
+}
+
+function true() {                                       # keyword used as function identifier
+}
+
+# Valid function calls
+func();
+func(x);
+func(true);
+func(x GREATER 10);
+func(add(5 5));
+func(x, 5, true, "hello");
+func(otherfunc());
+func(x is 55);
+5();                                                    # all primaries
+true();                                                 # all primaries
+"func"();                                               # all primaries
+(cast_to Number "1")();                                 # all primaries
+(((((((func)))))))();                                   # all primaries
+
+# Invalid function calls
+func(x 5 true "hello");                                 # missing commas
+func(x has_type Number is 5);                           # statement is not valid argument
+func(,);                                                # comma with no arguments

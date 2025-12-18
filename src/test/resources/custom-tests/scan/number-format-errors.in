@@ -1,0 +1,16 @@
+# Should all be valid numbers
+1;
+1.0;
+1.123456;
+.004;
+-1;
+-1.0;
+-1.123456;
+-.004;
+-;                              # Not a number, but is a valid token
+
+# Should not be valid numbers
+.;                              # No digits after decimal point
+3.1.4;                          # Too many decimal points
+3a;                             # Letter in number
+4aa43243aa;                     # Multiple characters following number

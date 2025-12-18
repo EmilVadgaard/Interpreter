@@ -69,8 +69,10 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         for (Stmt stmt : program) {
             analyse(stmt);
         }
+
         if (!typeErrors.isEmpty())
             throw new VVPLException(typeErrors, ErrorTypeStrings.TYPE_ERROR);
+
         return typeErrors;
     }
 
@@ -111,7 +113,7 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
             case TokenType.OR:
                 // Maybe tell which side isn't compatable.
                 if (!(left == VVPLType.BOOL && right == VVPLType.BOOL))
-                    error("Operator '" + binary.operator.lexeme + "' can only be applied to boolean values (line ",
+                    error("Operator '" + binary.operator.lexeme + "' can only be applied to boolean values",
                             binary.operator.line);
                 return VVPLType.BOOL;
             case TokenType.EQUALS:
@@ -141,8 +143,13 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
     public VVPLType visit(LiteralExpr literal) {
         VVPLType castType = null;
         VVPLType realType = typeConverter.get(literal.value.type);
+
         if (literal.castType != null) {
             castType = typeConverter.get(literal.castType.type);
+            if (realType.equals(VVPLType.NUMBER) && castType.equals(VVPLType.BOOL)) {
+                error("Casting literal number to boolean not allowed", literal.value.line);
+            return castType;
+            }
         }
 
         if (castType != null && canCast(castType, realType, literal.value.line)) {
@@ -225,9 +232,10 @@ public class TypeAnalyser implements StmtVisitor<Void>, ExprVisitor<VVPLType> {
         String expected = argumentsTable.get(funcIdentifier.identifier.lexeme).toString().replace('[', '(').replace(']', ')') ;
 
         for (int i = 0; i < argumentTypes.size(); i++) {
-            if (!argumentTypes.get(i).equals(argumentsTable.get(funcIdentifier.identifier.lexeme).get(i)))
+            if (!argumentTypes.get(i).equals(argumentsTable.get(funcIdentifier.identifier.lexeme).get(i))) {
                 error("Function '" + funcIdentifier.identifier.lexeme + "' expects the parameter types: " + expected + " but got: " + args, funcIdentifier.identifier.line);
-
+                break;
+            }
         }
 
         return returnType;

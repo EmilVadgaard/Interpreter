@@ -124,8 +124,10 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
             value = true;
         else if (literal.value.type.equals(TokenType.FALSE))
             value = false;
+
         if (literal.castType != null)
             return cast(literal.castType.type, value, literal.value.line);  
+
         return value;
     }
 
@@ -156,7 +158,7 @@ public class Interpreter implements StmtVisitor<Void>, ExprVisitor<Object> {
         switch (type) {
             case NUMBER_TYPE:
                 try {
-                    Double.parseDouble(value.toString());
+                    return Double.parseDouble(value.toString());
                 } catch (NumberFormatException e) {
                     throw new InterpretationError(value + " cannot be cast to a " + VVPLType.NUMBER, line);
                 }

@@ -81,7 +81,7 @@ public class Scanner {
 			scanToken();
 		}
 		tokens.add(new Token(TokenType.EOF, "", null, line));
-        
+
         if (!scanErrors.isEmpty())
             throw new VVPLException(scanErrors, ErrorTypeStrings.SCAN_ERROR);
 
@@ -159,7 +159,7 @@ public class Scanner {
         while (Character.isDigit(peek()) || peek() == '.'){
             if (peek() == '.') {
                 if (dotOccoured) {
-                    error("Multiple decimal points in number", line);//error
+                    error("Multiple decimal points in number", line);
                     return;
                 }
                 else {
@@ -168,8 +168,25 @@ public class Scanner {
             } 
             advance();
         }
+        
+        String wrongChars = "";
+        while (!isAtEnd() && Character.isLetterOrDigit(peek())) {
+            wrongChars += peek();
+            advance();
+        }
+        if (!wrongChars.equals("")) {
+            String multipleChars = wrongChars.length() == 1 ? "" : "s";
+            error("Unexpected character" + multipleChars + " '" + wrongChars + "' in number", line);
+            return;
+        }
 
         String subString = inputString.substring(start, current);
+
+        if (subString.equals(".")) {
+            error("No digits after decimal point", line);
+            return;
+        }
+
 
         addToken(TokenType.NUMBER, 
                     subString,
@@ -186,7 +203,7 @@ public class Scanner {
                 line++;
             } else if(peek() == '\n') {
                 error("String spans more than two lines", startLine);
-                break;
+                return;
             }
             
         }

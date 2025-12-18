@@ -1,0 +1,42 @@
+function outerFunc() {
+    function innerFunc() {                              # nested function declaration
+        write_to_console "i'm nested";
+    }
+}
+
+{
+    function innerFunc() {                              # function declared inside new scope
+        write_to_console "i'm in a scope";
+    }
+}
+
+function doSomething() {
+    write_to_console "something";
+}
+
+function doSomething() {                                # function redeclared
+    write_to_console "something else";
+}
+
+function returnsSomething() has_type Number {           # does not actually return anything
+    write_to_console 5;
+}
+
+function alsoReturnsSomething(x has_type Number) has_type Bool {
+    if (x GREATER 5) {
+        return true;                                    # only returns in the if statement
+    }
+}
+
+function actuallyReturns() has_type String {
+    return 5;
+}
+
+function actuallyReturnsBranches() has_type String {
+    if (true)
+        return "yes";
+    else
+        return "false";
+}
+
+return 1;                                               # return outside of function
